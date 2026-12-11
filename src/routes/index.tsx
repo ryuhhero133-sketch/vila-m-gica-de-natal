@@ -31,7 +31,6 @@ import village from "@/assets/vila-natalina.jpg";
 import family from "@/assets/familia-natal.jpg";
 import familiaCriando from "@/assets/familia-criando.jpg";
 import familiaVila from "@/assets/familia-vila.jpg";
-import kitCompleto from "@/assets/kit-completo.jpg";
 import iconePdf from "@/assets/icone-pdf.png";
 import iconeFolhas from "@/assets/icone-folhas.png";
 import iconeFamilia from "@/assets/icone-familia.png";
@@ -49,6 +48,7 @@ import mariana from "@/assets/perfil-mariana.webp";
 import rafael from "@/assets/perfil-rafael.webp";
 import camila from "@/assets/perfil-camila.webp";
 import { ChristmasSnow } from "@/components/christmas-snow";
+import { KitCollection } from "@/components/kit-collection";
 import { ChristmasCountdown } from "@/components/christmas-countdown";
 import { VipForm } from "@/components/vip-form";
 import { NoelAssistant } from "@/components/noel-assistant";
@@ -650,99 +650,25 @@ function Index() {
           </div>
         </section>
 
-        <section id="colecao" className="section container">
+        <section
+          id="colecao"
+          className="section container collection-section"
+          aria-labelledby="collection-title"
+        >
           <div className="section-heading">
             <div className="eyebrow">
               <Gift size={13} aria-hidden="true" /> NOSSA COLEÇÃO DE ENCANTOS
             </div>
-            <h2 className="display">Um Natal inteiro em um só kit</h2>
+            <h2 id="collection-title" className="display">
+              Um Natal inteiro em um só kit
+            </h2>
             <p>
               Conheça os pequenos encantos que fazem parte da Vila Mágica de Natal. Tudo pensado
               para virar uma tarde de criação em família.
             </p>
           </div>
 
-          <div className="collection-banner">
-            <img
-              src={kitCompleto}
-              alt="Kit completo da Vila Mágica de Natal com casinhas, personagens, cartinhas e atividades"
-              loading="lazy"
-            />
-            <div className="collection-banner-bar">
-              <div>
-                <strong>O kit completo para a sua família</strong>
-                <span>Casinhas, personagens, cartinhas, atividades e guia de montagem.</span>
-              </div>
-              <Button onClick={openBuyKit}>
-                Comprar kit completo <ArrowRight aria-hidden="true" />
-              </Button>
-            </div>
-          </div>
-
-          <div className="products">
-            <article className="product">
-              <div className="product-visual characters">
-                <span className="product-tag green">Incluído no kit</span>
-                <img
-                  src={characters}
-                  alt="Página original A4 com trenó, alces, duende, anjo, pinguim e quebra-nozes"
-                  loading="lazy"
-                />
-              </div>
-              <div className="product-body">
-                <div className="eyebrow">PERSONAGENS · RECORTE E MONTE</div>
-                <h3>Pequenos amigos, grandes histórias</h3>
-                <p>Duendes, alces e outros personagens para dar vida às aventuras da sua vila.</p>
-                <Button variant="outline" onClick={openKit}>
-                  Ver os personagens <ChevronRight aria-hidden="true" />
-                </Button>
-              </div>
-            </article>
-
-            <article className="product">
-              <div className="product-visual">
-                <span className="product-tag green">Incluído no kit</span>
-                <div className="paper-scene" aria-label="Ilustração de cartinhas natalinas">
-                  <div className="paper-letter">
-                    <Mail size={26} aria-hidden="true" />
-                    <h4>
-                      Querido
-                      <br />
-                      Papai Noel...
-                    </h4>
-                    <p>
-                      Um pouquinho de carinho,
-                      <br />
-                      um montão de imaginação.
-                    </p>
-                  </div>
-                  <div className="paper-letter">
-                    <Star size={28} aria-hidden="true" />
-                    <h4>
-                      Uma missão
-                      <br />
-                      de Natal
-                    </h4>
-                    <p>
-                      A magia está nos pequenos
-                      <br />
-                      gestos que fazemos juntos.
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div className="product-body">
-                <div className="eyebrow">CARTINHAS · MISSÕES · ATIVIDADES</div>
-                <h3>Surpresas do Polo Norte</h3>
-                <p>
-                  Cartinhas e atividades natalinas para a brincadeira continuar além das casinhas.
-                </p>
-                <Button variant="outline" onClick={openKit}>
-                  Descobrir as surpresas <ChevronRight aria-hidden="true" />
-                </Button>
-              </div>
-            </article>
-          </div>
+          <KitCollection onBuy={openBuyKit} />
         </section>
 
         <section
