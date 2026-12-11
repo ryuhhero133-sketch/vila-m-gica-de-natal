@@ -19,7 +19,6 @@ export interface Lead extends LeadAnswers {
   score: number;
   temperature: LeadTemperature;
   source: string;
-  coupon: string;
   createdAt: string;
 }
 
@@ -155,7 +154,6 @@ export function saveLead(input: SaveLeadInput): Lead {
     id: createId(),
     score,
     temperature,
-    coupon: STORE_CONFIG.couponCode,
     createdAt: new Date().toISOString(),
   };
 
@@ -195,7 +193,6 @@ export function buildLeadMessage(lead: Lead): string {
     `*Crianças:* ${lead.kids}`,
     `*Quando vai montar:* ${lead.timing}`,
     `*Temperatura:* ${lead.temperature} (${lead.score}/10)`,
-    `*Cupom:* ${lead.coupon}`,
     `*Origem:* ${lead.source}`,
   ].join("\n");
 }

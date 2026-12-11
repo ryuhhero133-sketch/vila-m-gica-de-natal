@@ -10,8 +10,6 @@
  * automações ou um CRM.
  */
 export const STORE_CONFIG = {
-  couponCode: "NATAL15",
-  couponLabel: "15% extra no lançamento",
   whatsappNumber: "5581995097461",
   leadWebhookUrl: "",
 } as const;

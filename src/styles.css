@@ -394,33 +394,12 @@ section[id] {
   opacity: 0.86;
   margin-top: 22px;
 }
-.hero-offer {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  margin: 20px 0 24px;
-  padding: 9px 14px;
-  border: 1px solid color-mix(in oklch, var(--gold) 48%, transparent);
-  border-radius: 999px;
-  background: color-mix(in oklch, var(--evergreen) 52%, transparent);
-  backdrop-filter: blur(6px);
-  font-size: 11px;
-  line-height: 1.4;
-}
-.hero-offer svg {
-  width: 15px;
-  height: 15px;
-  color: var(--gold);
-  flex-shrink: 0;
-}
-.hero-offer strong {
-  color: var(--gold);
-}
 .hero-actions {
   display: flex;
   align-items: center;
   gap: 20px;
   flex-wrap: wrap;
+  margin-top: 26px;
 }
 .hero-link {
   display: inline-flex;
@@ -1494,27 +1473,6 @@ section[id] {
   border: 1px solid color-mix(in oklch, var(--gold) 38%, transparent);
   box-shadow: 0 30px 80px oklch(0.08 0.03 160 / 0.5);
 }
-.vip-card-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 13px 18px;
-  border-bottom: 1px dashed var(--border);
-}
-.vip-card-top span {
-  font-size: 8.5px;
-  letter-spacing: 0.13em;
-  font-weight: 700;
-  color: var(--muted-foreground);
-}
-.vip-card-top strong {
-  font-family: var(--font-display);
-  color: var(--primary);
-  font-size: 19px;
-  letter-spacing: 0.05em;
-}
-
 /* ---------- Lead form ---------- */
 .vip-form {
   padding: 24px;
@@ -1682,44 +1640,6 @@ section[id] {
   font-size: 12px;
   color: var(--muted-foreground);
   margin-top: 6px;
-}
-.coupon-ticket {
-  margin: 18px auto;
-  padding: 13px;
-  border: 2px dashed color-mix(in oklch, var(--primary) 42%, transparent);
-  border-radius: 10px;
-  background: color-mix(in oklch, var(--primary) 4%, var(--background));
-  display: grid;
-  gap: 2px;
-  justify-items: center;
-}
-.coupon-ticket span {
-  font-size: 8.5px;
-  letter-spacing: 0.15em;
-  color: var(--muted-foreground);
-  font-weight: 700;
-}
-.coupon-ticket strong {
-  font-family: var(--font-display);
-  font-size: 28px;
-  color: var(--primary);
-  letter-spacing: 0.06em;
-}
-.coupon-ticket button {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 4px;
-  padding: 4px 8px;
-  background: none;
-  border: none;
-  color: var(--primary);
-  font-size: 10px;
-  font-weight: 600;
-}
-.coupon-ticket button svg {
-  width: 13px;
-  height: 13px;
 }
 .vip-success-note {
   font-size: 11px;
@@ -2194,11 +2114,6 @@ section[id] {
   letter-spacing: 0.03em;
   flex-shrink: 0;
 }
-.noel-foot strong {
-  color: var(--gold);
-  letter-spacing: 0.08em;
-}
-
 /* ---------- Modals ---------- */
 .modal-backdrop {
   position: fixed;
@@ -2277,36 +2192,6 @@ section[id] {
   height: 15px;
   color: var(--primary);
   flex-shrink: 0;
-}
-.modal-offer {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 13px 15px;
-  border-radius: 8px;
-  background: var(--secondary);
-  border: 1px dashed color-mix(in oklch, var(--primary) 30%, var(--border));
-  margin-bottom: 6px;
-}
-.modal-offer > svg {
-  width: 20px;
-  height: 20px;
-  color: var(--primary);
-  flex-shrink: 0;
-}
-.modal-offer span {
-  display: block;
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted-foreground);
-  font-weight: 700;
-}
-.modal-offer strong {
-  display: block;
-  font-size: 13px;
-  color: var(--primary);
-  margin-top: 2px;
 }
 .kit-modal .vip-form.is-compact {
   padding: 8px 0 0;
@@ -2606,11 +2491,6 @@ section[id] {
     max-width: 310px;
     font-size: 13px;
     margin-top: 18px;
-  }
-  .hero-offer {
-    font-size: 10px;
-    padding: 8px 12px;
-    margin: 14px 0 18px;
   }
   .hero-actions {
     gap: 13px;

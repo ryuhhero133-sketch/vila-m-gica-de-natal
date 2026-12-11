@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Check, Copy, Download, MessageCircle, RotateCcw, Send, Sparkles, X } from "lucide-react";
+import { Check, Download, MessageCircle, RotateCcw, Send, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { STORE_CONFIG, hasWhatsApp } from "@/lib/store-config";
+import { hasWhatsApp } from "@/lib/store-config";
 import {
   OPEN_NOEL_EVENT,
   isValidContact,
@@ -44,9 +44,10 @@ type NoelAssistantProps = {
 };
 
 const GREETING =
-  "Ho, ho, ho! 🎅 Eu sou o Noel, seu consultor natalino. Posso te contar o que vem no kit, tirar dúvidas e reservar seu cupom de 15% do lançamento. Por onde começamos?";
+  "Ho, ho, ho! 🎅 Eu sou o Noel, seu consultor natalino. Posso te contar o que vem no kit, tirar dúvidas e montar um plano de Natal para a sua família. Por onde começamos?";
 
-const PRICE_ANSWER = `O kit está em pré-lançamento nesta temporada. Quem entra na lista VIP garante ${STORE_CONFIG.couponLabel} e recebe o valor final antes de todo mundo. Sem cobrança agora — só o cupom reservado. 🎁`;
+const PRICE_ANSWER =
+  "O kit está em pré-lançamento nesta temporada. Para consultar o valor e saber como comprar, toque em “Falar com um atendente”. Você também pode entrar na lista VIP para receber novidades. 🎁";
 
 const FAQS: Array<{ keys: string[]; answer: string }> = [
   {
@@ -76,7 +77,7 @@ const FAQS: Array<{ keys: string[]; answer: string }> = [
   {
     keys: ["comprar", "compra", "pagar", "pagamento", "pix", "cartao", "cartão", "boleto"],
     answer:
-      "A compra abre no lançamento. Agora você pode reservar seu cupom na lista VIP: sem cobrança, sem compromisso. Quem está na lista recebe o link de compra primeiro e com 15% extra. 💳",
+      "Para comprar, fale com nossa equipe pelo WhatsApp. Por lá você consulta o valor, as formas de pagamento e como receber os PDFs. 💳",
   },
   {
     keys: ["garantia", "reembolso", "devolucao", "devolução", "risco", "seguro"],
@@ -87,7 +88,7 @@ const FAQS: Array<{ keys: string[]; answer: string }> = [
     keys: ["humano", "atendente", "pessoa", "whatsapp", "zap", "contato", "falar"],
     answer: hasWhatsApp()
       ? "Claro! Toque em “Falar no WhatsApp” que nosso atendimento humano continua a conversa com você. 💬"
-      : "O atendimento humano entra no ar junto com a loja. Por aqui eu consigo responder sobre o kit, o lançamento e o cupom — e você pode deixar seu contato na lista VIP para ser avisado. 💬",
+      : "O atendimento humano entra no ar junto com a loja. Por aqui eu consigo responder sobre o kit e o lançamento — e você pode deixar seu contato na lista VIP para ser avisado. 💬",
   },
   {
     keys: ["tempo", "demora", "montar", "horas", "quanto tempo"],
@@ -193,7 +194,7 @@ function matchChoice(text: string, step: Step): string | null {
   }
 
   if (step === "intro" || step === "done") {
-    if (/(garantir|comprar|reservar|quero o kit|cupom)/.test(t)) return "Quero garantir o kit";
+    if (/(garantir|comprar|reservar|quero o kit)/.test(t)) return "Quero garantir o kit";
     if (/(preco|custa|valor|quanto)/.test(t)) return "Quanto custa?";
     if (/(fisico|pdf|digital|correio)/.test(t)) return "É físico?";
     if (/(vem no kit|inclui|conteudo|dentro)/.test(t)) return "O que vem no kit?";
@@ -211,7 +212,6 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
   const [profile, setProfile] = useState<Profile>(EMPTY_PROFILE);
   const [plan, setPlan] = useState<Plan | null>(null);
   const [savedLead, setSavedLead] = useState<Lead | null>(null);
-  const [couponCopied, setCouponCopied] = useState(false);
 
   const idRef = useRef(0);
   const timerRef = useRef<number | null>(null);
@@ -294,7 +294,6 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
     setProfile(EMPTY_PROFILE);
     setPlan(null);
     setSavedLead(null);
-    setCouponCopied(false);
   };
 
   const finishLead = (contact: string) => {
@@ -312,25 +311,13 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
     setSavedLead(lead);
 
     const successTexts = [
-      `Pronto, ${profile.name}! Seu cupom *${lead.coupon}* está reservado. 🎁`,
-      `Seu plano de Natal já está anotado. Quando o kit abrir, você recebe o aviso antes de todo mundo — e o cupom garante ${STORE_CONFIG.couponLabel}.`,
+      `Pronto, ${profile.name}! Seu cadastro foi salvo. 🎄`,
+      "Seu plano de Natal já está anotado. Você pode baixar seu plano ou falar com o atendimento para saber mais sobre o kit.",
       hasWhatsApp()
         ? "Se quiser falar agora com o atendimento, toque em “Falar no WhatsApp”. Vou adorar continuar essa conversa! ❄️"
-        : "Guarde este código com carinho. Nos vemos no lançamento! ❄️",
+        : "Volte quando quiser para continuar planejando seu Natal. ❄️",
     ];
     scheduleBot(successTexts, "done");
-  };
-
-  const copyCoupon = async () => {
-    const code = savedLead?.coupon ?? STORE_CONFIG.couponCode;
-    try {
-      await navigator.clipboard.writeText(code);
-      setCouponCopied(true);
-      window.setTimeout(() => setCouponCopied(false), 2500);
-      scheduleBot([`Cupom *${code}* copiado! Cole na hora da compra. ❄️`], "done");
-    } catch {
-      scheduleBot([`Seu cupom é *${code}*. Toque e segure para copiar. ❄️`], "done");
-    }
   };
 
   const downloadPlan = () => {
@@ -341,7 +328,6 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
       "",
       ...plan.items.map((item) => `- ${item}`),
       "",
-      `Cupom de lançamento: ${savedLead?.coupon ?? STORE_CONFIG.couponCode}`,
       "Feito para criar memórias em família.",
     ].join("\n");
     const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
@@ -399,7 +385,7 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
       scheduleBot(
         [
           "Perfeito! Já sei qual plano combina com vocês. Olha só:",
-          "Para eu salvar seu plano e reservar o cupom de 15%, como posso te chamar?",
+          "Para eu salvar seu plano e preparar seu cadastro, como posso te chamar?",
         ],
         "name",
         nextPlan,
@@ -422,10 +408,6 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
     }
 
     if (step === "done") {
-      if (label === "Copiar meu cupom") {
-        void copyCoupon();
-        return;
-      }
       if (label === "Baixar meu plano") {
         downloadPlan();
         return;
@@ -458,7 +440,7 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
       scheduleBot(
         [
           PRICE_ANSWER,
-          "Se quiser, já reservo seu cupom enquanto o valor final é fechado. Toque em “Quero garantir o kit”.",
+          "Se quiser, preparo um plano para a sua família. Toque em “Quero garantir o kit”.",
         ],
         "intro",
       );
@@ -482,7 +464,7 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
       } else {
         scheduleBot(
           [
-            "O atendimento humano ainda está sendo preparado. Enquanto isso, eu consigo te ajudar por aqui — e você pode reservar seu cupom na lista VIP. 🎅",
+            "O atendimento humano ainda está sendo preparado. Enquanto isso, eu consigo te ajudar por aqui — e você pode cadastrar seu contato na lista VIP. 🎅",
           ],
           step,
         );
@@ -513,14 +495,12 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
         .trim()
         .slice(0, 60);
       if (cleaned.length < 2) {
-        scheduleBot(["Me conta seu primeiro nome para eu preparar seu cupom. ✨"], "name");
+        scheduleBot(["Me conta seu primeiro nome para eu preparar seu cadastro. ✨"], "name");
         return;
       }
       setProfile((previous) => ({ ...previous, name: cleaned }));
       scheduleBot(
-        [
-          `Prazer, ${cleaned}! 🎅 Agora me diz como prefere receber o aviso do lançamento e o cupom:`,
-        ],
+        [`Prazer, ${cleaned}! 🎅 Agora me diz como prefere receber as novidades do lançamento:`],
         "channel",
       );
       return;
@@ -575,7 +555,6 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
         return ["WhatsApp", "E-mail"];
       case "done":
         return [
-          "Copiar meu cupom",
           ...(plan ? ["Baixar meu plano"] : []),
           ...(hasWhatsApp() ? ["Falar no WhatsApp"] : []),
           "Ver o kit completo",
@@ -694,8 +673,7 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
               <div className="chat-options noel-options">
                 {options.map((option) => (
                   <button key={option} type="button" onClick={() => handleChoice(option)}>
-                    {option === "Copiar meu cupom" && couponCopied ? "Copiado!" : option}
-                    {option === "Copiar meu cupom" ? <Copy aria-hidden="true" /> : null}
+                    {option}
                     {option === "Baixar meu plano" ? <Download aria-hidden="true" /> : null}
                   </button>
                 ))}
@@ -720,7 +698,6 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
             <span>
               {firstName ? `Conversando com ${firstName}` : "Atendimento automático · Vila Mágica"}
             </span>
-            <strong>{savedLead?.coupon ?? STORE_CONFIG.couponCode}</strong>
           </div>
         </aside>
       ) : null}

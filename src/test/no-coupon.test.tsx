@@ -1,0 +1,154 @@
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ExitOffer } from "@/components/exit-offer";
+import { NoelAssistant } from "@/components/noel-assistant";
+import { VipForm } from "@/components/vip-form";
+import { buildLeadMessage, getSavedLead, saveLead } from "@/lib/leads";
+
+const promotion = /cupom|coupon|NATAL15|15\s*%|desconto/i;
+const storageKey = "vila-magica:leads:v1";
+const contact = {
+  name: "Cliente Teste",
+  contact: "familia@example.com",
+  channel: "email" as const,
+  intent: "comprar",
+  audience: "Meus filhos",
+  kids: "1 criança",
+  timing: "Antes do Natal",
+  source: "teste",
+};
+
+function choose(label: string) {
+  fireEvent.click(screen.getByRole("button", { name: label }));
+  act(() => vi.advanceTimersByTime(540));
+}
+
+function send(text: string) {
+  fireEvent.change(screen.getByRole("textbox", { name: "Mensagem para o Noel" }), {
+    target: { value: text },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Enviar mensagem" }));
+  act(() => vi.advanceTimersByTime(540));
+}
+
+describe("Experiência sem cupom", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    window.localStorage.clear();
+    window.sessionStorage.clear();
+  });
+
+  afterEach(() => {
+    cleanup();
+    window.localStorage.clear();
+    window.sessionStorage.clear();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it("salva novos contatos sem emitir um código de desconto", () => {
+    const lead = saveLead(contact);
+
+    expect(lead).not.toHaveProperty("coupon");
+    expect(buildLeadMessage(lead)).not.toMatch(promotion);
+    expect(getSavedLead()?.contact).toBe(contact.contact);
+  });
+
+  it("preserva contatos antigos sem incluir o cupom na mensagem do WhatsApp", () => {
+    const legacyLead = { ...saveLead(contact), coupon: "NATAL15" };
+    window.localStorage.setItem(storageKey, JSON.stringify([legacyLead]));
+
+    expect(getSavedLead()?.name).toBe(contact.name);
+    expect(buildLeadMessage(legacyLead)).not.toMatch(promotion);
+  });
+
+  it("mantém o cadastro VIP funcionando sem oferecer desconto", () => {
+    render(<VipForm source="teste" />);
+    expect(document.body).not.toHaveTextContent(promotion);
+
+    fireEvent.change(screen.getByLabelText("Seu nome"), { target: { value: contact.name } });
+    fireEvent.click(screen.getByRole("button", { name: "E-mail" }));
+    fireEvent.change(screen.getByLabelText("Seu melhor e-mail"), {
+      target: { value: contact.contact },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Quero entrar na lista VIP" }));
+
+    expect(screen.getByText("Seu cadastro foi salvo.")).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(promotion);
+    const link = screen.getByRole("link", { name: "Falar com o Noel no WhatsApp" });
+    expect(new URL(link.getAttribute("href")!).searchParams.get("text")).not.toMatch(promotion);
+  });
+
+  it("não reexibe o código quando um visitante com cadastro antigo volta ao formulário", () => {
+    const legacyLead = { ...saveLead(contact), coupon: "NATAL15" };
+    window.localStorage.setItem(storageKey, JSON.stringify([legacyLead]));
+    render(<VipForm source="teste" />);
+
+    expect(screen.getByText("Seu cadastro foi salvo.")).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(promotion);
+    expect(screen.queryByRole("button", { name: /copiar/i })).not.toBeInTheDocument();
+  });
+
+  it("retira a promoção da saudação e da resposta sobre preço do Noel", () => {
+    render(<NoelAssistant open onOpenChange={vi.fn()} />);
+    expect(document.body).not.toHaveTextContent(promotion);
+
+    choose("Quanto custa?");
+
+    expect(screen.getByText(/Para consultar o valor e saber como comprar/)).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(promotion);
+  });
+
+  it("conclui a conversa e baixa o plano personalizado sem cupom", () => {
+    let downloadedText = "";
+    const OriginalBlob = globalThis.Blob;
+    const OriginalURL = globalThis.URL;
+    const createObjectURL = vi.fn(() => "blob:plano-de-natal");
+    const revokeObjectURL = vi.fn();
+    vi.stubGlobal(
+      "Blob",
+      class extends OriginalBlob {
+        constructor(parts: BlobPart[] = [], options?: BlobPropertyBag) {
+          super(parts, options);
+          downloadedText = parts.join("");
+        }
+      },
+    );
+    vi.stubGlobal(
+      "URL",
+      class extends OriginalURL {
+        static override createObjectURL = createObjectURL;
+        static override revokeObjectURL = revokeObjectURL;
+      },
+    );
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    render(<NoelAssistant open onOpenChange={vi.fn()} />);
+
+    choose("Quero garantir o kit");
+    choose("Meus filhos");
+    choose("1 criança");
+    choose("Antes do Natal");
+    send(contact.name);
+    choose("E-mail");
+    send(contact.contact);
+
+    expect(screen.getByText(/Seu cadastro foi salvo/)).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(promotion);
+    expect(screen.queryByRole("button", { name: /copiar/i })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Baixar meu plano" }));
+    expect(downloadedText).toContain("Seu Plano de Natal em família");
+    expect(downloadedText).not.toMatch(promotion);
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:plano-de-natal");
+  });
+
+  it("mantém o popup de contato sem prometer um desconto", () => {
+    render(<ExitOffer enabled />);
+    act(() => vi.advanceTimersByTime(52000));
+
+    expect(
+      screen.getByRole("dialog", { name: "Leve a Vila Mágica com você." }),
+    ).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(promotion);
+  });
+});

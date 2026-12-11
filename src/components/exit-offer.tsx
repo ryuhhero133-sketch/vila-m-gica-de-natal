@@ -103,7 +103,7 @@ export function ExitOffer({ enabled }: ExitOfferProps) {
           Leve a Vila Mágica com você.
         </h2>
         <p className="offer-description">
-          Reserve o cupom de 15% do lançamento e receba o plano de Natal personalizado da sua
+          Deixe seu contato para saber mais sobre o kit e preparar um plano de Natal para a sua
           família. Sem cobrança agora.
         </p>
         <VipForm source="popup-saida" compact />

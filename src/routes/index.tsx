@@ -53,7 +53,6 @@ import { ChristmasCountdown } from "@/components/christmas-countdown";
 import { VipForm } from "@/components/vip-form";
 import { NoelAssistant } from "@/components/noel-assistant";
 import { ExitOffer } from "@/components/exit-offer";
-import { STORE_CONFIG } from "@/lib/store-config";
 import { whatsappLink } from "@/lib/leads";
 
 const faqs = [
@@ -75,15 +74,15 @@ const faqs = [
   },
   {
     q: "Quando o kit será lançado e quanto vai custar?",
-    a: "O lançamento acontece nesta temporada e o valor final está sendo fechado. Quem está na lista VIP recebe o preço e a data antes de todo mundo, com 15% extra. Sem cobrança agora.",
+    a: "O lançamento acontece nesta temporada e o valor final está sendo fechado. Para consultar o valor e saber como comprar, fale com nossa equipe pelo WhatsApp. Você também pode entrar na lista VIP para acompanhar as novidades.",
   },
   {
     q: "Como funciona a lista VIP?",
-    a: "Você deixa seu nome e contato, recebe o cupom NATAL15 e entra na prioridade de aviso do lançamento. Não é uma compra: não existe cobrança para entrar na lista.",
+    a: "Você deixa seu nome e contato para acompanhar as novidades e o aviso do lançamento. Não é uma compra: não existe cobrança para entrar na lista.",
   },
   {
     q: "Meus dados ficam seguros?",
-    a: "Usamos seu contato apenas para enviar o cupom e novidades da Vila Mágica. Sem spam, e você pode pedir para sair quando quiser.",
+    a: "Usamos seu contato apenas para enviar novidades da Vila Mágica. Sem spam, e você pode pedir para sair quando quiser.",
   },
   {
     q: "Serve para qual idade?",
@@ -98,13 +97,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Casinhas, personagens e cartinhas de Natal para imprimir e montar. Entre na lista VIP e garanta 15% extra no lançamento do kit digital Vila Mágica de Natal.",
+          "Casinhas, personagens e cartinhas de Natal para imprimir e montar. Conheça o kit digital Vila Mágica de Natal e crie memórias em família.",
       },
       { property: "og:title", content: "Vila Mágica de Natal | Um Natal para criar juntos" },
       {
         property: "og:description",
         content:
-          "Um kit digital natalino para imprimir, recortar e transformar uma tarde em memória. Cupom de 15% para quem entrar na lista VIP.",
+          "Um kit digital natalino com casinhas, personagens e atividades para imprimir, recortar e transformar uma tarde em memória.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -436,10 +435,10 @@ function Index() {
     <>
       <ChristmasSnow />
 
-      <a className="announcement" href="#lista-vip">
+      <a className="announcement" href="#colecao">
         <Sparkles size={12} aria-hidden="true" />
         <span>
-          Lista VIP aberta: cupom <strong>{STORE_CONFIG.couponCode}</strong> + bônus de lançamento
+          Um Natal para criar juntos: <strong>kit digital + bônus inclusos</strong>
         </span>
         <span className="announcement-sep" aria-hidden="true">
           ✦
@@ -534,17 +533,9 @@ function Index() {
             <h1 className="display">{current.title}</h1>
             <p className="hero-description">{current.description}</p>
 
-            <div className="hero-offer">
-              <Gift aria-hidden="true" />
-              <span>
-                <strong>Cupom {STORE_CONFIG.couponCode}</strong> · 15% extra para quem entrar na
-                lista VIP
-              </span>
-            </div>
-
             <div className="hero-actions">
-              <Button size="lg" onClick={() => scrollToId("lista-vip")}>
-                Quero meu cupom de lançamento <ArrowRight aria-hidden="true" />
+              <Button size="lg" onClick={openBuyKit}>
+                Comprar kit completo <ArrowRight aria-hidden="true" />
               </Button>
               <a className="hero-link" href="#colecao">
                 Ver o que vem no kit <ChevronRight aria-hidden="true" />
@@ -851,16 +842,16 @@ function Index() {
               </div>
               <h2 className="display">Garanta a Vila antes de todo mundo.</h2>
               <p className="vip-lead">
-                Deixe seu contato e receba o cupom de 15%, o plano de montagem personalizado e o
-                aviso em primeira mão quando o kit abrir.
+                Deixe seu contato para acompanhar as novidades do lançamento e preparar um plano de
+                Natal personalizado para a sua família.
               </p>
 
               <ul className="vip-perks">
                 <li>
                   <Check aria-hidden="true" />
                   <div>
-                    <strong>Cupom {STORE_CONFIG.couponCode}</strong>
-                    <span>15% extra no lançamento</span>
+                    <strong>Tire suas dúvidas</strong>
+                    <span>Fale com a gente antes de comprar</span>
                   </div>
                 </li>
                 <li>
@@ -888,10 +879,6 @@ function Index() {
             </div>
 
             <div className="vip-card">
-              <div className="vip-card-top">
-                <span>CONDIÇÃO DE LANÇAMENTO</span>
-                <strong>{STORE_CONFIG.couponCode}</strong>
-              </div>
               <VipForm source="secao-vip" />
             </div>
           </div>
@@ -916,8 +903,8 @@ function Index() {
           <Sparkles className="final-band-icon" size={24} aria-hidden="true" />
           <h2 className="display">O Natal mais mágico é o que criamos juntos.</h2>
           <p>Uma vila de papel. Infinitas histórias. E a sua família no centro de tudo.</p>
-          <Button size="lg" onClick={() => scrollToId("lista-vip")}>
-            Quero garantir meu cupom <ArrowRight aria-hidden="true" />
+          <Button size="lg" onClick={openBuyKit}>
+            Comprar kit completo <ArrowRight aria-hidden="true" />
           </Button>
           <ChristmasCountdown compact />
         </section>
@@ -1012,16 +999,6 @@ function Index() {
                 <Check aria-hidden="true" /> Acesso em primeira mão na lista VIP
               </li>
             </ul>
-
-            <div className="modal-offer">
-              <ShoppingBag aria-hidden="true" />
-              <div>
-                <span>Cupom de lançamento</span>
-                <strong>
-                  {STORE_CONFIG.couponCode} · {STORE_CONFIG.couponLabel}
-                </strong>
-              </div>
-            </div>
 
             <VipForm source="modal-kit" compact />
 

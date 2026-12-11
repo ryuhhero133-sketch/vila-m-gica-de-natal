@@ -3,7 +3,7 @@
 - [x] Criar loja natalina com carrossel animado, produtos e neve suave.
 - [x] Adicionar atendente natalino e informações sobre os PDFs.
 - [x] Refinar a neve em camadas, com profundidade, brilho e balanço suave.
-- [x] Transformar o atendente em consultor com qualificação, plano personalizado e cupom.
+- [x] Transformar o atendente em consultor com qualificação e plano personalizado.
 - [x] Criar lista VIP com captura de lead, pontuação quente/morna/fria e handoff para WhatsApp.
 - [x] Adicionar popup de saída, CTA fixa no celular e SEO com FAQ estruturado.
 - [x] Cobrir a qualificação de leads e a contagem regressiva com testes automatizados.

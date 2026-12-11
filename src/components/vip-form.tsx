@@ -1,8 +1,8 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
-import { Check, Copy, Gift, Mail, MessageCircle, Sparkles } from "lucide-react";
+import { Check, Gift, Mail, MessageCircle, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { STORE_CONFIG, hasWhatsApp } from "@/lib/store-config";
+import { hasWhatsApp } from "@/lib/store-config";
 import {
   LEAD_SAVED_EVENT,
   formatPhoneBR,
@@ -38,7 +38,6 @@ export function VipForm({ source, compact = false, onSuccess }: VipFormProps) {
   const [contact, setContact] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [savedLead, setSavedLead] = useState<Lead | null>(null);
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     setSavedLead(getSavedLead());
@@ -49,17 +48,6 @@ export function VipForm({ source, compact = false, onSuccess }: VipFormProps) {
     window.addEventListener(LEAD_SAVED_EVENT, handleSaved);
     return () => window.removeEventListener(LEAD_SAVED_EVENT, handleSaved);
   }, []);
-
-  const copyCoupon = async () => {
-    const code = savedLead?.coupon ?? STORE_CONFIG.couponCode;
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2500);
-    } catch {
-      setCopied(false);
-    }
-  };
 
   const resetForm = () => {
     setSavedLead(null);
@@ -74,7 +62,7 @@ export function VipForm({ source, compact = false, onSuccess }: VipFormProps) {
     event.preventDefault();
     const trimmedName = name.trim();
     if (trimmedName.length < 2) {
-      setError("Me conta seu nome para eu preparar seu cupom.");
+      setError("Me conta seu nome para eu preparar seu cadastro.");
       return;
     }
     if (!isValidContact(channel, contact)) {
@@ -112,21 +100,12 @@ export function VipForm({ source, compact = false, onSuccess }: VipFormProps) {
           <Check />
         </span>
         <h3>Pronto, {firstName}!</h3>
-        <p>Seu cupom de lançamento está reservado.</p>
-
-        <div className="coupon-ticket">
-          <span>SEU CUPOM</span>
-          <strong>{savedLead.coupon}</strong>
-          <button type="button" onClick={copyCoupon}>
-            {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-            {copied ? "Copiado!" : "Copiar cupom"}
-          </button>
-        </div>
+        <p>Seu cadastro foi salvo.</p>
 
         <p className="vip-success-note">
           {whatsAppHref
-            ? "Toque abaixo para falar com o Noel e garantir sua condição de lançamento."
-            : "Guarde este código: ele será aplicado no lançamento do kit. Nenhuma cobrança agora."}
+            ? "Toque abaixo para enviar seu contato ao nosso atendimento no WhatsApp."
+            : "Continue com o Noel para preparar seu plano de Natal em família."}
         </p>
 
         {whatsAppHref ? (
@@ -153,7 +132,7 @@ export function VipForm({ source, compact = false, onSuccess }: VipFormProps) {
           <Gift />
         </span>
         <div>
-          <strong>Receba o cupom de lançamento</strong>
+          <strong>Receba novidades do lançamento</strong>
           <p>Leva menos de 30 segundos. Sem cobrança agora.</p>
         </div>
       </div>
@@ -246,12 +225,11 @@ export function VipForm({ source, compact = false, onSuccess }: VipFormProps) {
       ) : null}
 
       <Button type="submit" size="lg" className="vip-submit">
-        Quero meu cupom de {STORE_CONFIG.couponLabel.split(" ")[0]} <Gift aria-hidden="true" />
+        Quero entrar na lista VIP <Gift aria-hidden="true" />
       </Button>
 
       <p className="vip-privacy">
-        Ao enviar, você autoriza receber o cupom e novidades da Vila. Sem spam — cancele quando
-        quiser.
+        Ao enviar, você autoriza receber novidades da Vila. Sem spam — cancele quando quiser.
       </p>
     </form>
   );
