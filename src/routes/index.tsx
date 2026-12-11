@@ -31,6 +31,7 @@ import village from "@/assets/vila-natalina.jpg";
 import family from "@/assets/familia-natal.jpg";
 import familiaCriando from "@/assets/familia-criando.jpg";
 import familiaVila from "@/assets/familia-vila.jpg";
+import kitCompleto from "@/assets/kit-completo.jpg";
 import heroVideo from "@/assets/hero-video.mp4";
 import mariana from "@/assets/perfil-mariana.webp";
 import rafael from "@/assets/perfil-rafael.webp";
@@ -401,6 +402,11 @@ function Index() {
   const supportWhatsApp =
     whatsappLink("Olá! Vim pelo site da Vila Mágica de Natal e quero saber mais sobre o kit. 🎄") ??
     "#lista-vip";
+  const buyKitLink =
+    whatsappLink(
+      "Olá! Quero comprar o Kit Completo da Vila Mágica de Natal. Pode me passar o valor e como recebo os PDFs? 🎄",
+    ) ?? "#lista-vip";
+  const openBuyKit = () => window.open(buyKitLink, "_blank", "noopener,noreferrer");
 
   return (
     <>
@@ -628,6 +634,23 @@ function Index() {
             </p>
           </div>
 
+          <div className="collection-banner">
+            <img
+              src={kitCompleto}
+              alt="Kit completo da Vila Mágica de Natal com casinhas, personagens, cartinhas e atividades"
+              loading="lazy"
+            />
+            <div className="collection-banner-bar">
+              <div>
+                <strong>O kit completo para a sua família</strong>
+                <span>Casinhas, personagens, cartinhas, atividades e guia de montagem.</span>
+              </div>
+              <Button onClick={openBuyKit}>
+                Comprar kit completo <ArrowRight aria-hidden="true" />
+              </Button>
+            </div>
+          </div>
+
           <div className="products">
             <article className="product">
               <div className="product-visual">
@@ -640,8 +663,8 @@ function Index() {
                 <p>
                   Casinhas encantadas para recortar, montar e criar o seu próprio cenário de Natal.
                 </p>
-                <Button onClick={openKit}>
-                  Ver o kit completo <ArrowRight aria-hidden="true" />
+                <Button onClick={openBuyKit}>
+                  Comprar kit completo <ArrowRight aria-hidden="true" />
                 </Button>
               </div>
             </article>
@@ -740,8 +763,8 @@ function Index() {
               <strong>Tudo isso em um único kit digital</strong>
               <span>Casinhas, personagens, cartinhas, missões, atividades e guia de montagem.</span>
             </div>
-            <Button onClick={openKit}>
-              Ver o kit completo <ArrowRight aria-hidden="true" />
+            <Button onClick={openBuyKit}>
+              Comprar kit completo <ArrowRight aria-hidden="true" />
             </Button>
           </div>
         </section>
