@@ -653,23 +653,6 @@ function Index() {
 
           <div className="products">
             <article className="product">
-              <div className="product-visual">
-                <span className="product-tag">O coração da nossa vila</span>
-                <img src={village} alt="Casinhas de uma vila natalina de papel" loading="lazy" />
-              </div>
-              <div className="product-body">
-                <div className="eyebrow">KIT DIGITAL · PDF PARA IMPRIMIR</div>
-                <h3>Minha primeira vila encantada</h3>
-                <p>
-                  Casinhas encantadas para recortar, montar e criar o seu próprio cenário de Natal.
-                </p>
-                <Button onClick={openBuyKit}>
-                  Comprar kit completo <ArrowRight aria-hidden="true" />
-                </Button>
-              </div>
-            </article>
-
-            <article className="product">
               <div className="product-visual characters">
                 <span className="product-tag green">Incluído no kit</span>
                 <img
