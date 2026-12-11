@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Storefront architecture
+- Keep this storefront as one scrolling index page with local section navigation because it is a single conversion-focused experience.
+- Keep product and assistant interactions client-side until verified payment and delivery details exist; never simulate a successful purchase or PDF delivery.
+- Store all storefront visual rules and semantic color tokens in src/styles.css so the seasonal presentation stays consistent.
