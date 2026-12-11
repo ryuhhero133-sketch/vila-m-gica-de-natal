@@ -12,7 +12,7 @@
 export const STORE_CONFIG = {
   couponCode: "NATAL15",
   couponLabel: "15% extra no lançamento",
-  whatsappNumber: "",
+  whatsappNumber: "5581995097461",
   leadWebhookUrl: "",
 } as const;
 

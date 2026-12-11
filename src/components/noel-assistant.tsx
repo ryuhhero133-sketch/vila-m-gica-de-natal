@@ -40,6 +40,7 @@ type Profile = {
 type NoelAssistantProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  hideLauncher?: boolean;
 };
 
 const GREETING =
@@ -202,7 +203,7 @@ function matchChoice(text: string, step: Step): string | null {
   return null;
 }
 
-export function NoelAssistant({ open, onOpenChange }: NoelAssistantProps) {
+export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: NoelAssistantProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [step, setStep] = useState<Step>("intro");
   const [typing, setTyping] = useState(false);
@@ -604,17 +605,19 @@ export function NoelAssistant({ open, onOpenChange }: NoelAssistantProps) {
 
   return (
     <>
-      <div className="chat-launcher" data-noel-open={open ? "true" : "false"}>
-        {!open && <span className="chat-label">Atendimento do Noel 🎅</span>}
-        <Button
-          className="noel-launcher-button"
-          aria-label={open ? "Fechar atendimento do Noel" : "Abrir atendimento do Noel"}
-          aria-expanded={open}
-          onClick={() => onOpenChange(!open)}
-        >
-          {open ? <X aria-hidden="true" /> : <MessageCircle aria-hidden="true" />}
-        </Button>
-      </div>
+      {!hideLauncher ? (
+        <div className="chat-launcher" data-noel-open={open ? "true" : "false"}>
+          {!open && <span className="chat-label">Atendimento do Noel 🎅</span>}
+          <Button
+            className="noel-launcher-button"
+            aria-label={open ? "Fechar atendimento do Noel" : "Abrir atendimento do Noel"}
+            aria-expanded={open}
+            onClick={() => onOpenChange(!open)}
+          >
+            {open ? <X aria-hidden="true" /> : <MessageCircle aria-hidden="true" />}
+          </Button>
+        </div>
+      ) : null}
 
       {open ? (
         <aside className="chat-panel noel-panel" aria-label="Atendimento do Noel">

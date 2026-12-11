@@ -127,6 +127,23 @@ section[id] { scroll-margin-top: 22px; }
 .navigation a { color: var(--foreground); transition: color .2s; }
 .navigation a:hover { color: var(--primary); }
 .header-actions { display: flex; align-items: center; gap: 8px; }
+.header-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklch, #1f8a4c 38%, var(--border));
+  background: color-mix(in oklch, #1f8a4c 8%, var(--background));
+  color: #187a45;
+  font-size: 11px;
+  font-weight: 600;
+  transition: background .2s, color .2s;
+}
+.header-whatsapp:hover { background: #1f8a4c; color: #fff; }
+.header-whatsapp svg { width: 15px; height: 15px; flex-shrink: 0; }
 .header-chat { color: var(--evergreen); }
 .header-cta { box-shadow: 0 8px 20px color-mix(in oklch, var(--primary) 22%, transparent); }
 
@@ -151,6 +168,66 @@ section[id] { scroll-margin-top: 22px; }
 .hero-image.paper-slide { object-position: right center; }
 .hero-image.paper-slide.is-active { opacity: .72; }
 .hero-shade { position: absolute; inset: 0; background: var(--hero-shade); }
+.hero-intro {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  background: var(--evergreen);
+  transition: opacity .7s ease, visibility .7s ease;
+}
+.hero-intro.is-leaving { opacity: 0; visibility: hidden; }
+.hero-intro-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 12;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 24px;
+  border: none;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--snow) 94%, transparent);
+  color: var(--evergreen);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 18px 45px oklch(.15 .03 160 / .4);
+  transition: transform .2s, background .2s;
+}
+.hero-intro-play:hover { transform: translate(-50%, -50%) scale(1.04); background: var(--snow); }
+.hero-intro-play svg { width: 18px; height: 18px; }
+.hero-intro-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.045);
+}
+.hero-skip {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in oklch, var(--snow) 30%, transparent);
+  border-radius: 999px;
+  background: oklch(.18 .04 160 / .62);
+  color: var(--snow);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  backdrop-filter: blur(6px);
+  transition: background .2s;
+}
+.hero-skip:hover { background: oklch(.18 .04 160 / .86); }
+.hero-skip svg { width: 12px; height: 12px; }
 .hero-content {
   position: relative;
   height: 100%;
@@ -255,32 +332,30 @@ section[id] { scroll-margin-top: 22px; }
   position: absolute;
   top: -10vh;
   color: var(--snow);
-  animation-name: snow-fall;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
+  opacity: var(--flake-opacity, .8);
+  animation: snow-fall var(--flake-duration, 14s) linear infinite;
+  animation-delay: var(--flake-delay, 0s);
   will-change: transform;
 }
 .snow-inner {
   display: block;
-  animation-name: snow-sway;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-  animation-direction: alternate;
+  animation: snow-sway var(--flake-sway, 3s) ease-in-out infinite alternate;
 }
 .snow-particle svg {
   display: block;
   stroke-width: 1.5;
-  filter: drop-shadow(0 0 4px color-mix(in oklch, var(--snow) 60%, transparent));
+  filter:
+    drop-shadow(0 0 3px color-mix(in oklch, var(--snow) 75%, transparent))
+    drop-shadow(0 1px 1px oklch(.25 .04 160 / .28));
 }
 .snow-dot {
   display: block;
   border-radius: 50%;
   background: currentColor;
-  box-shadow: 0 0 7px color-mix(in oklch, var(--snow) 65%, transparent);
-  animation-name: snow-twinkle;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-  animation-direction: alternate;
+  box-shadow:
+    0 0 7px color-mix(in oklch, var(--snow) 75%, transparent),
+    0 1px 2px oklch(.25 .04 160 / .28);
+  animation: snow-twinkle var(--flake-twinkle, 3s) ease-in-out infinite alternate;
 }
 
 /* ---------- Benefits ---------- */
@@ -715,6 +790,16 @@ section[id] { scroll-margin-top: 22px; }
   font-size: 10px;
   color: var(--muted-foreground);
 }
+.footer-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; text-align: right; }
+.footer-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #187a45;
+  font-weight: 600;
+}
+.footer-whatsapp:hover { text-decoration: underline; }
+.footer-whatsapp svg { width: 13px; height: 13px; }
 .footer .brand-name { font-size: 21px; }
 .footer .brand-icon { width: 34px; height: 42px; }
 
@@ -727,7 +812,20 @@ section[id] { scroll-margin-top: 22px; }
   padding: 10px 14px;
   border-radius: 8px;
   font-size: 11px;
-  animation: label-float 3.2s ease-in-out infinite;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(6px);
+  transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
+  pointer-events: none;
+}
+.chat-launcher:hover .chat-label,
+.chat-launcher:focus-within .chat-label {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+@media (hover: none) {
+  .chat-label { display: none; }
 }
 .noel-launcher-button {
   position: relative;
@@ -1029,6 +1127,8 @@ section[id] { scroll-margin-top: 22px; }
   .benefit-grid { gap: 16px; }
   .vip-grid { gap: 40px; }
   .vip-copy h2 { font-size: 38px; }
+  .header-whatsapp { width: 36px; padding: 0; }
+  .header-whatsapp span { display: none; }
 }
 
 @media (max-width: 900px) {
@@ -1039,6 +1139,8 @@ section[id] { scroll-margin-top: 22px; }
   .products .product:last-child .product-visual { height: 230px; }
   .moments { grid-template-columns: 1fr; }
   .story-grid { gap: 40px; }
+  .vip-grid { grid-template-columns: 1fr; gap: 32px; }
+  .vip-copy h2 { font-size: 36px; }
 }
 
 @media (max-width: 760px) {
@@ -1050,8 +1152,10 @@ section[id] { scroll-margin-top: 22px; }
   .brand-name small { font-size: 7px; letter-spacing: .05em; margin-top: 5px; }
   .brand-icon { width: 34px; height: 42px; }
   .header-chat { display: none; }
+  .header-whatsapp { width: 34px; height: 34px; }
   .header-cta { font-size: 10px; height: 34px; padding: 0 10px; }
   .hero { height: 650px; }
+  .hero-skip { top: 14px; right: 14px; }
   .hero-image { object-position: 66% center; }
   .hero-shade {
     background:
@@ -1105,6 +1209,7 @@ section[id] { scroll-margin-top: 22px; }
   .final-band { padding: 56px 20px 70px; }
   .final-band h2 { font-size: 31px; }
   .footer { flex-direction: column; align-items: flex-start; gap: 12px; padding-bottom: 112px; }
+  .footer-meta { align-items: flex-start; text-align: left; }
   .footer .brand-name { font-size: 20px; }
   .chat-launcher { right: 14px; bottom: 80px; }
   .chat-label { display: none; }
@@ -1161,11 +1266,18 @@ section[id] { scroll-margin-top: 22px; }
   .hero h1 { font-size: 38px; }
   .brand-name { font-size: 19px; }
   .header-cta { font-size: 9px; padding-inline: 8px; }
+  .header-whatsapp { width: 32px; height: 32px; }
   .announcement { font-size: 8.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-  .snowfall { display: none; }
+  *:not(.snow-particle):not(.snow-inner):not(.snow-dot), *::before, *::after { animation: none !important; transition: none !important; }
+  /* A neve continua caindo, só que mais devagar e mais suave: é a assinatura da Vila. */
+  .snow-particle {
+    animation-duration: calc(var(--flake-duration, 14s) * 2.1) !important;
+    opacity: calc(var(--flake-opacity, .8) * .8);
+  }
+  .snow-inner { animation-duration: calc(var(--flake-sway, 3s) * 2) !important; }
+  .snow-dot { animation-duration: calc(var(--flake-twinkle, 3s) * 2) !important; }
 }

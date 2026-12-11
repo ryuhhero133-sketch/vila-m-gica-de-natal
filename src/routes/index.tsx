@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   ArrowLeft,
@@ -26,18 +26,21 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import characters from "@/assets/personagens.png.asset.json";
-import village from "@/assets/vila.png.asset.json";
-import family from "@/assets/familia.png.asset.json";
-import mariana from "@/assets/mariana.webp.asset.json";
-import rafael from "@/assets/rafael.webp.asset.json";
-import camila from "@/assets/camila.webp.asset.json";
+import characters from "@/assets/personagens-natal.png";
+import village from "@/assets/vila-natalina.jpg";
+import family from "@/assets/familia-natal.jpg";
+import familiaCriando from "@/assets/familia-criando.jpg";
+import heroVideo from "@/assets/hero-video.mp4";
+import mariana from "@/assets/perfil-mariana.webp";
+import rafael from "@/assets/perfil-rafael.webp";
+import camila from "@/assets/perfil-camila.webp";
 import { ChristmasSnow } from "@/components/christmas-snow";
 import { ChristmasCountdown } from "@/components/christmas-countdown";
 import { VipForm } from "@/components/vip-form";
 import { NoelAssistant } from "@/components/noel-assistant";
 import { ExitOffer } from "@/components/exit-offer";
 import { STORE_CONFIG } from "@/lib/store-config";
+import { whatsappLink } from "@/lib/leads";
 
 const faqs = [
   {
@@ -112,7 +115,7 @@ export const Route = createFileRoute("/")({
 
 const slides = [
   {
-    image: village.url,
+    image: village,
     alt: "Vila natalina ilustrativa com casinhas de papel e neve",
     eyebrow: "PEQUENOS RECORTES. GRANDES MEMÓRIAS.",
     title: (
@@ -128,7 +131,7 @@ const slides = [
       "Um mundo de papel, imaginação e carinho. Transforme o Natal em uma tarde que as crianças vão guardar para sempre.",
   },
   {
-    image: characters.url,
+    image: characters,
     alt: "Folha original de personagens natalinos para recortar",
     eyebrow: "IMPRIMA. RECORTE. ENCANTE.",
     title: (
@@ -144,8 +147,8 @@ const slides = [
       "Casinhas encantadas e personagens especiais para dar vida a uma vila onde a imaginação da sua família é protagonista.",
   },
   {
-    image: family.url,
-    alt: "Cena ilustrativa de mãe e crianças montando casinhas de papel juntas",
+    image: familiaCriando,
+    alt: "Família montando casinhas de papel juntas em uma cozinha iluminada",
     eyebrow: "MENOS TELAS. MAIS PRESENÇA.",
     title: (
       <>
@@ -197,7 +200,7 @@ const moments = [
   {
     name: "Mariana",
     role: "Mãe de dois pequenos · cena ilustrativa",
-    image: mariana.url,
+    image: mariana,
     theme: "A tarde que eles vão lembrar",
     icon: Heart,
     quote:
@@ -206,7 +209,7 @@ const moments = [
   {
     name: "Rafael",
     role: "Pai e tio · cena ilustrativa",
-    image: rafael.url,
+    image: rafael,
     theme: "Uma pausa nas telas",
     icon: Users,
     quote:
@@ -215,7 +218,7 @@ const moments = [
   {
     name: "Camila",
     role: "Uma família cheia de primos · cena ilustrativa",
-    image: camila.url,
+    image: camila,
     theme: "Uma nova tradição",
     icon: Sparkles,
     quote:
@@ -253,27 +256,107 @@ function Brand() {
   );
 }
 
+function WhatsAppIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
+    </svg>
+  );
+}
+
+type IntroPhase = "playing" | "leaving" | "done";
+
+const INTRO_FADE_MS = 700;
+
 function Index() {
   const [slide, setSlide] = useState(0);
   const [paused, setPaused] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [showStickyCta, setShowStickyCta] = useState(false);
+  const [introPhase, setIntroPhase] = useState<IntroPhase>("playing");
+  const [introNeedsPlay, setIntroNeedsPlay] = useState(false);
+  const [vipInView, setVipInView] = useState(false);
+
+  const introVideoRef = useRef<HTMLVideoElement>(null);
+  const introPhaseRef = useRef<IntroPhase>("playing");
+  const introStartedRef = useRef(false);
+  const introFadeTimer = useRef<number | null>(null);
+
+  const finishIntro = useCallback(() => {
+    if (introPhaseRef.current !== "playing") return;
+    introPhaseRef.current = "leaving";
+    setIntroNeedsPlay(false);
+    setIntroPhase("leaving");
+    introFadeTimer.current = window.setTimeout(() => {
+      introPhaseRef.current = "done";
+      setIntroPhase("done");
+    }, INTRO_FADE_MS);
+  }, []);
+
+  const playIntro = useCallback(() => {
+    const video = introVideoRef.current;
+    if (!video) return;
+    video.muted = true;
+    const attempt = video.play();
+    if (!attempt) return;
+    attempt
+      .then(() => {
+        introStartedRef.current = true;
+        setIntroNeedsPlay(false);
+      })
+      .catch(() => setIntroNeedsPlay(true));
+  }, []);
 
   useEffect(() => {
-    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setTimeout(() => {
+      if (!introStartedRef.current) finishIntro();
+    }, 16000);
+    return () => window.clearTimeout(timer);
+  }, [finishIntro]);
+
+  useEffect(() => {
+    if (introPhase !== "playing") return;
+    playIntro();
+    const timer = window.setTimeout(() => {
+      const video = introVideoRef.current;
+      if (video?.paused) setIntroNeedsPlay(true);
+    }, 2800);
+    return () => window.clearTimeout(timer);
+  }, [introPhase, playIntro]);
+
+  useEffect(
+    () => () => {
+      if (introFadeTimer.current !== null) window.clearTimeout(introFadeTimer.current);
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (paused || introPhase !== "done") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(
       () => setSlide((current) => (current + 1) % slides.length),
       5200,
     );
     return () => window.clearInterval(timer);
-  }, [paused]);
+  }, [paused, introPhase]);
 
   useEffect(() => {
-    const onScroll = () => setShowStickyCta(window.scrollY > 620);
+    const onScroll = () => {
+      setShowStickyCta(window.scrollY > 620);
+      const vip = document.getElementById("lista-vip");
+      const rect = vip?.getBoundingClientRect();
+      const inView = rect ? rect.top < window.innerHeight - 120 && rect.bottom > 120 : false;
+      setVipInView(inView);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -294,6 +377,9 @@ function Index() {
   if (!current) return null;
 
   const openKit = () => setModalOpen(true);
+  const supportWhatsApp =
+    whatsappLink("Olá! Vim pelo site da Vila Mágica de Natal e quero saber mais sobre o kit. 🎄") ??
+    "#lista-vip";
 
   return (
     <>
@@ -320,6 +406,15 @@ function Index() {
           <a href="#duvidas">Dúvidas</a>
         </nav>
         <div className="header-actions">
+          <a
+            className="header-whatsapp"
+            href={supportWhatsApp}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Falar no WhatsApp da Vila Mágica"
+          >
+            <WhatsAppIcon /> <span>WhatsApp</span>
+          </a>
           <Button
             variant="ghost"
             size="icon"
@@ -348,6 +443,38 @@ function Index() {
             />
           ))}
           <div className="hero-shade" />
+
+          {introPhase !== "done" ? (
+            <div
+              className={`hero-intro ${introPhase === "leaving" ? "is-leaving" : ""}`}
+              aria-hidden="true"
+            >
+              <video
+                ref={introVideoRef}
+                className="hero-intro-video"
+                src={heroVideo}
+                poster={village}
+                autoPlay
+                muted
+                playsInline
+                preload="auto"
+                onCanPlay={playIntro}
+                onPlaying={() => {
+                  introStartedRef.current = true;
+                  setIntroNeedsPlay(false);
+                }}
+                onEnded={finishIntro}
+                onError={finishIntro}
+              />
+            </div>
+          ) : null}
+
+          {introPhase === "playing" && introNeedsPlay ? (
+            <button type="button" className="hero-intro-play" onClick={playIntro}>
+              <Play aria-hidden="true" /> Assistir abertura
+            </button>
+          ) : null}
+
           <div className="container hero-content">
             <div className="eyebrow">
               <Star size={13} aria-hidden="true" />
@@ -431,6 +558,12 @@ function Index() {
               </Button>
             </div>
           </div>
+
+          {introPhase === "playing" ? (
+            <button type="button" className="hero-skip" onClick={finishIntro}>
+              Pular abertura <X size={12} aria-hidden="true" />
+            </button>
+          ) : null}
         </section>
 
         <section className="benefits" aria-label="Vantagens do kit">
@@ -478,11 +611,7 @@ function Index() {
             <article className="product">
               <div className="product-visual">
                 <span className="product-tag">O coração da nossa vila</span>
-                <img
-                  src={village.url}
-                  alt="Casinhas de uma vila natalina de papel"
-                  loading="lazy"
-                />
+                <img src={village} alt="Casinhas de uma vila natalina de papel" loading="lazy" />
               </div>
               <div className="product-body">
                 <div className="eyebrow">KIT DIGITAL · PDF PARA IMPRIMIR</div>
@@ -500,7 +629,7 @@ function Index() {
               <div className="product-visual characters">
                 <span className="product-tag green">Incluído no kit</span>
                 <img
-                  src={characters.url}
+                  src={characters}
                   alt="Página original A4 com trenó, alces, duende, anjo, pinguim e quebra-nozes"
                   loading="lazy"
                 />
@@ -600,8 +729,8 @@ function Index() {
           <div className="container story-grid">
             <img
               className="story-image"
-              src={village.url}
-              alt="Uma pequena vila de Natal artesanal sobre a mesa"
+              src={family}
+              alt="Família montando uma vila de Natal de papel sobre a mesa"
               loading="lazy"
             />
             <div className="story-content">
@@ -771,10 +900,21 @@ function Index() {
       <footer className="footer container">
         <Brand />
         <p>© 2026 Vila Mágica de Natal. Feito de carinho e imaginação.</p>
-        <span>Produto digital · Nenhum item físico é enviado</span>
+        <div className="footer-meta">
+          <span>Produto digital · Nenhum item físico é enviado</span>
+          <a
+            className="footer-whatsapp"
+            href={supportWhatsApp}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Falar no WhatsApp (81) 99509-7461"
+          >
+            <WhatsAppIcon /> (81) 99509-7461
+          </a>
+        </div>
       </footer>
 
-      <NoelAssistant open={chatOpen} onOpenChange={setChatOpen} />
+      <NoelAssistant open={chatOpen} onOpenChange={setChatOpen} hideLauncher={vipInView} />
       <ExitOffer enabled={!modalOpen && !chatOpen} />
 
       {showStickyCta ? (
@@ -821,7 +961,7 @@ function Index() {
             <p>Um kit digital para imprimir, recortar, montar e brincar juntos.</p>
 
             <div className="modal-kit">
-              <img src={characters.url} alt="Personagens do kit Vila Mágica de Natal" />
+              <img src={characters} alt="Personagens do kit Vila Mágica de Natal" />
               <div>
                 <strong>Vila, personagens e atividades</strong>
                 <p>

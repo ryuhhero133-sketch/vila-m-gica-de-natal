@@ -9,6 +9,7 @@ type Flake = {
   size: number;
   drift: number;
   sway: number;
+  twinkle: number;
   opacity: number;
   blur: number;
   icon: boolean;
@@ -27,22 +28,23 @@ function mulberry32(seed: number) {
 
 const FLAKES: Flake[] = (() => {
   const random = mulberry32(20261225);
-  return Array.from({ length: 84 }, (_, index) => {
+  return Array.from({ length: 96 }, (_, index) => {
     // depth 0 = floco distante (menor, lento, desfocado); 1 = floco próximo.
     const depth = random();
-    const size = 2.6 + depth * 6.4 + random() * 1.8;
-    const duration = 20 - depth * 9 + random() * 5;
+    const size = 3 + depth * 6.7 + random() * 1.7;
+    const duration = 21 - depth * 10 + random() * 5;
     return {
       id: index,
       left: random() * 100,
       delay: -random() * duration,
       duration,
       size,
-      drift: (random() * 2 - 1) * (28 + depth * 82),
+      drift: (random() * 2 - 1) * (30 + depth * 88),
       sway: 2.4 + random() * 3.4,
-      opacity: 0.28 + depth * 0.62,
-      blur: depth > 0.62 ? 0 : (1 - depth) * 1.4,
-      icon: index % 9 === 0 && size > 6,
+      twinkle: 2.8 + random() * 3.2,
+      opacity: 0.35 + depth * 0.6,
+      blur: depth > 0.62 ? 0 : (1 - depth) * 1.3,
+      icon: index % 10 === 0 && size > 6.4,
     };
   });
 })();
@@ -53,20 +55,18 @@ export function ChristmasSnow() {
       {FLAKES.map((flake) => {
         const particleStyle = {
           left: `${flake.left}%`,
-          opacity: flake.opacity,
-          animationDelay: `${flake.delay}s`,
-          animationDuration: `${flake.duration}s`,
           filter: flake.blur > 0.1 ? `blur(${flake.blur.toFixed(1)}px)` : undefined,
+          "--flake-duration": `${flake.duration.toFixed(2)}s`,
+          "--flake-delay": `${flake.delay.toFixed(2)}s`,
+          "--flake-sway": `${flake.sway.toFixed(2)}s`,
+          "--flake-twinkle": `${flake.twinkle.toFixed(2)}s`,
+          "--flake-opacity": flake.opacity.toFixed(2),
           "--snow-drift": `${flake.drift.toFixed(1)}px`,
-        } as CSSProperties;
-
-        const swayStyle = {
-          animationDuration: `${flake.sway.toFixed(2)}s`,
         } as CSSProperties;
 
         return (
           <span className="snow-particle" key={flake.id} style={particleStyle}>
-            <span className="snow-inner" style={swayStyle}>
+            <span className="snow-inner">
               {flake.icon ? (
                 <Snowflake
                   style={{ width: `${flake.size + 5}px`, height: `${flake.size + 5}px` }}
@@ -75,11 +75,7 @@ export function ChristmasSnow() {
               ) : (
                 <span
                   className="snow-dot"
-                  style={{
-                    width: `${flake.size}px`,
-                    height: `${flake.size}px`,
-                    animationDuration: `${(2.6 + flake.sway).toFixed(2)}s`,
-                  }}
+                  style={{ width: `${flake.size}px`, height: `${flake.size}px` }}
                 />
               )}
             </span>
