@@ -36,6 +36,14 @@ import iconePdf from "@/assets/icone-pdf.png";
 import iconeFolhas from "@/assets/icone-folhas.png";
 import iconeFamilia from "@/assets/icone-familia.png";
 import iconeMagica from "@/assets/icone-magica.png";
+import kitCasinhas from "@/assets/kit-casinhas.jpg";
+import kitPersonagens from "@/assets/kit-personagens.jpg";
+import kitCartinhas from "@/assets/kit-cartinhas.jpg";
+import kitMissoes from "@/assets/kit-missoes.jpg";
+import kitAtividades from "@/assets/kit-atividades.jpg";
+import kitGuia from "@/assets/kit-guia.jpg";
+import kitGuirlanda from "@/assets/kit-guirlanda.png";
+import kitPresente from "@/assets/kit-presente.jpg";
 import heroVideo from "@/assets/hero-video.mp4";
 import mariana from "@/assets/perfil-mariana.webp";
 import rafael from "@/assets/perfil-rafael.webp";
@@ -192,31 +200,43 @@ const slides = [
 const kitItems = [
   {
     icon: House,
+    image: kitCasinhas,
+    alt: "Ilustração de casinhas natalinas vermelhas, verdes e creme com neve nos telhados",
     title: "Casinhas encantadas",
     text: "A base da sua vila, com peças para recortar, dobrar e montar.",
   },
   {
     icon: Users,
+    image: kitPersonagens,
+    alt: "Ilustração de Papai Noel, duendes e amigos do Polo Norte",
     title: "Personagens queridos",
     text: "Duendes, alces, anjos e quebra-nozes para dar vida às histórias.",
   },
   {
     icon: Mail,
+    image: kitCartinhas,
+    alt: "Ilustração de cartinhas natalinas com envelope vermelho e selo dourado",
     title: "Cartinhas do Polo Norte",
     text: "Modelos de cartinha para o Papai Noel e para quem você ama.",
   },
   {
     icon: ListChecks,
+    image: kitMissoes,
+    alt: "Ilustração de uma lista de missões de bondade com laço vermelho",
     title: "Missões de bondade",
     text: "Pequenos desafios de Natal para fazer em família, longe das telas.",
   },
   {
     icon: Scissors,
+    image: kitAtividades,
+    alt: "Ilustração de folhas de atividades natalinas com desenhos e labirinto",
     title: "Atividades para recortar",
     text: "Enfeites, brincadeiras e surpresas em papel para continuar a magia.",
   },
   {
     icon: BookOpen,
+    image: kitGuia,
+    alt: "Ilustração de um guia com as etapas de montagem de uma casinha de papel",
     title: "Guia de montagem",
     text: "Passo a passo simples, com dicas de impressão e de montagem.",
   },
@@ -725,38 +745,83 @@ function Index() {
           </div>
         </section>
 
-        <section id="conteudo" className="section container kit-contents">
-          <div className="section-heading">
-            <div className="eyebrow">
-              <Sparkles size={13} aria-hidden="true" /> O QUE VEM DENTRO DA VILA
+        <section
+          id="conteudo"
+          className="section kit-contents"
+          aria-labelledby="kit-contents-title"
+        >
+          <div className="container">
+            <div className="section-heading kit-heading">
+              <img
+                className="kit-garland"
+                src={kitGuirlanda}
+                width={389}
+                height={53}
+                alt=""
+                loading="lazy"
+              />
+              <div className="eyebrow">
+                <Sparkles size={13} aria-hidden="true" /> O QUE VEM DENTRO DA VILA
+              </div>
+              <h2 id="kit-contents-title" className="display">
+                Um kit, infinitas tardes de <em>magia</em>
+              </h2>
+              <p>
+                Cada peça foi pensada para transformar o Natal em momentos de criação, carinho e
+                diversão em família.
+              </p>
+              <div className="kit-heading-divider" aria-hidden="true">
+                <Star />
+              </div>
             </div>
-            <h2 className="display">Um kit, infinitas tardes de magia</h2>
-            <p>
-              Cada peça foi pensada para ser simples de montar e especial de guardar. Você recebe
-              tudo em PDF, pronto para imprimir.
-            </p>
-          </div>
 
-          <div className="kit-grid">
-            {kitItems.map((item) => (
-              <article className="kit-item" key={item.title}>
-                <span className="kit-item-icon">
-                  <item.icon aria-hidden="true" />
+            <div className="kit-grid">
+              {kitItems.map((item) => (
+                <article className="kit-item" key={item.title}>
+                  <img
+                    className="kit-item-image"
+                    src={item.image}
+                    alt={item.alt}
+                    width={367}
+                    height={110}
+                    loading="lazy"
+                  />
+                  <div className="kit-item-body">
+                    <div className="kit-item-title">
+                      <span className="kit-item-icon">
+                        <item.icon aria-hidden="true" />
+                      </span>
+                      <h3>{item.title}</h3>
+                    </div>
+                    <p>{item.text}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <div className="kit-cta">
+              <img
+                className="kit-cta-gift"
+                src={kitPresente}
+                width={191}
+                height={100}
+                alt=""
+                loading="lazy"
+              />
+              <div className="kit-cta-copy">
+                <strong>Tudo isso em um único kit digital</strong>
+                <span>
+                  Casinhas, personagens, cartinhas, missões, atividades e guia de montagem.
                 </span>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </article>
-            ))}
-          </div>
-
-          <div className="kit-cta">
-            <div>
-              <strong>Tudo isso em um único kit digital</strong>
-              <span>Casinhas, personagens, cartinhas, missões, atividades e guia de montagem.</span>
+              </div>
+              <Button onClick={openBuyKit}>
+                <ShoppingBag aria-hidden="true" />
+                Comprar kit completo <ArrowRight aria-hidden="true" />
+              </Button>
             </div>
-            <Button onClick={openBuyKit}>
-              Comprar kit completo <ArrowRight aria-hidden="true" />
-            </Button>
+            <p className="kit-note">
+              Imagens ilustrativas. Você recebe arquivos digitais em PDF para imprimir e montar.
+            </p>
           </div>
         </section>
 
