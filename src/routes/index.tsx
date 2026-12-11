@@ -30,6 +30,7 @@ import characters from "@/assets/personagens-natal.png";
 import village from "@/assets/vila-natalina.jpg";
 import family from "@/assets/familia-natal.jpg";
 import familiaCriando from "@/assets/familia-criando.jpg";
+import familiaVila from "@/assets/familia-vila.jpg";
 import heroVideo from "@/assets/hero-video.mp4";
 import mariana from "@/assets/perfil-mariana.webp";
 import rafael from "@/assets/perfil-rafael.webp";
@@ -116,6 +117,7 @@ export const Route = createFileRoute("/")({
 const slides = [
   {
     image: village,
+    className: "",
     alt: "Vila natalina ilustrativa com casinhas de papel e neve",
     eyebrow: "PEQUENOS RECORTES. GRANDES MEMÓRIAS.",
     title: (
@@ -132,6 +134,7 @@ const slides = [
   },
   {
     image: characters,
+    className: "",
     alt: "Folha original de personagens natalinos para recortar",
     eyebrow: "IMPRIMA. RECORTE. ENCANTE.",
     title: (
@@ -148,6 +151,7 @@ const slides = [
   },
   {
     image: familiaCriando,
+    className: "",
     alt: "Família montando casinhas de papel juntas em uma cozinha iluminada",
     eyebrow: "MENOS TELAS. MAIS PRESENÇA.",
     title: (
@@ -160,6 +164,23 @@ const slides = [
     ),
     description:
       "Prepare a mesa, chame as crianças e deixe a criatividade entrar. Uma nova tradição natalina começa com um simples recorte.",
+  },
+  {
+    image: familiaVila,
+    className: "family-village-slide",
+    alt: "Mãe e criança montando uma vila de Natal de papel com casinhas iluminadas",
+    eyebrow: "UMA VILA FEITA DE AMOR",
+    title: (
+      <>
+        A vila inteira
+        <br />
+        nas mãos de
+        <br />
+        <em>quem você ama.</em>
+      </>
+    ),
+    description:
+      "Casinhas, personagens e luzes de Natal para transformar a mesa em um mundo só de vocês.",
   },
 ];
 
@@ -435,7 +456,7 @@ function Index() {
           {slides.map((item, index) => (
             <img
               key={item.image}
-              className={`hero-image ${index === slide ? "is-active" : ""} ${index === 1 ? "paper-slide" : ""}`}
+              className={`hero-image ${index === slide ? "is-active" : ""} ${index === 1 ? "paper-slide" : ""} ${item.className}`}
               src={item.image}
               alt={item.alt}
               aria-hidden={index !== slide}
