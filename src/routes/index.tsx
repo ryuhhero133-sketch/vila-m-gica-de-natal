@@ -32,6 +32,10 @@ import family from "@/assets/familia-natal.jpg";
 import familiaCriando from "@/assets/familia-criando.jpg";
 import familiaVila from "@/assets/familia-vila.jpg";
 import kitCompleto from "@/assets/kit-completo.jpg";
+import iconePdf from "@/assets/icone-pdf.png";
+import iconeFolhas from "@/assets/icone-folhas.png";
+import iconeFamilia from "@/assets/icone-familia.png";
+import iconeMagica from "@/assets/icone-magica.png";
 import heroVideo from "@/assets/hero-video.mp4";
 import mariana from "@/assets/perfil-mariana.webp";
 import rafael from "@/assets/perfil-rafael.webp";
@@ -597,21 +601,25 @@ function Index() {
           <div className="container benefit-grid">
             {[
               {
-                icon: Download,
+                image: iconePdf,
                 title: "PDF para imprimir",
                 text: "Arquivos prontos, do seu jeito",
               },
-              { icon: Printer, title: "Folhas A4", text: "Impressora comum resolve" },
-              { icon: Users, title: "Memórias em família", text: "Mais presença, menos telas" },
+              { image: iconeFolhas, title: "Folhas A4", text: "Impressora comum resolve" },
               {
-                icon: Sparkles,
+                image: iconeFamilia,
+                title: "Memórias em família",
+                text: "Mais presença, menos telas",
+              },
+              {
+                image: iconeMagica,
                 title: "Magia em cada detalhe",
                 text: "Para criar, brincar e encantar",
               },
             ].map((benefit) => (
               <div className="benefit" key={benefit.title}>
                 <span className="benefit-icon">
-                  <benefit.icon aria-hidden="true" />
+                  <img src={benefit.image} alt="" loading="lazy" />
                 </span>
                 <div>
                   <strong>{benefit.title}</strong>
