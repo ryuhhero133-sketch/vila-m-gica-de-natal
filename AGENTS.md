@@ -33,3 +33,5 @@ use the editor.
 - Keep this storefront as one scrolling index page with local section navigation because it is a single conversion-focused experience.
 - Keep product and assistant interactions client-side until verified payment and delivery details exist; never simulate a successful purchase or PDF delivery.
 - Store all storefront visual rules and semantic color tokens in src/styles.css so the seasonal presentation stays consistent.
+
+- Render seasonal snowfall in one fixed, pointer-transparent component; respect reduced-motion settings to keep interactions accessible.
