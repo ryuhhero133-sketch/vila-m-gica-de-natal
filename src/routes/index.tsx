@@ -355,10 +355,10 @@ function Index() {
 
   useEffect(() => {
     if (paused || introPhase !== "done") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const timer = window.setInterval(
       () => setSlide((current) => (current + 1) % slides.length),
-      5200,
+      reducedMotion ? 8000 : 5200,
     );
     return () => window.clearInterval(timer);
   }, [paused, introPhase]);

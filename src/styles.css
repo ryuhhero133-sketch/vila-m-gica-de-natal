@@ -2429,7 +2429,7 @@ section[id] {
   html {
     scroll-behavior: auto;
   }
-  *:not(.snow-particle):not(.snow-inner):not(.snow-dot),
+  *:not(.snow-particle):not(.snow-inner):not(.snow-dot):not(.hero-image),
   *::before,
   *::after {
     animation: none !important;
