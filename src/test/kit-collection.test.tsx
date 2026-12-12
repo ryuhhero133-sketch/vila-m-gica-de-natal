@@ -2,8 +2,8 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { KitCollection } from "@/components/kit-collection";
 
-const firstTitle = "Um mundo de Natal na sua mesa";
-const secondTitle = "Pequenos amigos, grandes histórias";
+const firstTitle = "Pequenos amigos, grandes histórias";
+const secondTitle = "Um mundo de Natal na sua mesa";
 
 function carousel() {
   return screen.getByRole("region", { name: "Conheça a Vila Mágica de Natal" });
@@ -136,11 +136,19 @@ describe("Coleção do kit", () => {
     expect(within(bonusSection).getByText("Todos acompanham o kit completo.")).toBeInTheDocument();
   });
 
-  it("usa as novas artes nos cards de personagens e tradição", () => {
+  it("começa com o banner atualizado, preserva suas proporções e mantém a caixa no último card", () => {
     render(<KitCollection onBuy={vi.fn()} />);
 
+    const banner = within(carousel()).getByRole("img");
+    expect(banner.getAttribute("src")).toContain("kit-vitrine");
+    expect(banner).toHaveAttribute("width", "1448");
+    expect(banner).toHaveAttribute("height", "1086");
+    expect(screen.getByRole("button", { name: `Mostrar card 1: ${firstTitle}` })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
     fireEvent.click(screen.getByRole("button", { name: /Mostrar card 2:/ }));
-    expect(within(carousel()).getByRole("img").getAttribute("src")).toContain("kit-vitrine");
+    expect(within(carousel()).getByRole("img").getAttribute("src")).toContain("kit-completo");
     fireEvent.click(screen.getByRole("button", { name: /Mostrar card 4:/ }));
     expect(within(carousel()).getByRole("img").getAttribute("src")).toContain("kit-caixa");
   });
@@ -150,19 +158,26 @@ describe("Coleção do kit", () => {
     render(<KitCollection onBuy={onBuy} />);
 
     const box = screen.getByRole("complementary");
-    expect(within(box).getByRole("button", { name: "Mostrar caixa do kit" })).toHaveAttribute(
-      "aria-current",
-      "true",
-    );
-    act(() => vi.advanceTimersByTime(6000));
+    expect(
+      within(box)
+        .getAllByRole("button", { name: /^Mostrar/ })
+        .map((button) => button.getAttribute("aria-label")),
+    ).toEqual(["Mostrar apresentação do kit", "Mostrar caixa do kit"]);
     expect(
       within(box).getByRole("button", { name: "Mostrar apresentação do kit" }),
     ).toHaveAttribute("aria-current", "true");
-    fireEvent.click(within(box).getByRole("button", { name: "Mostrar caixa do kit" }));
+    expect(within(box).getByRole("img").getAttribute("src")).toContain("kit-vitrine");
+    act(() => vi.advanceTimersByTime(6000));
     expect(within(box).getByRole("button", { name: "Mostrar caixa do kit" })).toHaveAttribute(
       "aria-current",
       "true",
     );
+    expect(within(box).getByRole("img").getAttribute("src")).toContain("kit-caixa");
+    fireEvent.click(within(box).getByRole("button", { name: "Mostrar apresentação do kit" }));
+    expect(
+      within(box).getByRole("button", { name: "Mostrar apresentação do kit" }),
+    ).toHaveAttribute("aria-current", "true");
+    expect(within(box).getByRole("img").getAttribute("src")).toContain("kit-vitrine");
     expect(onBuy).not.toHaveBeenCalled();
   });
 
@@ -175,6 +190,7 @@ describe("Coleção do kit", () => {
     fireEvent.click(imageButton);
 
     const dialog = screen.getByRole("dialog", { name: "Veja os detalhes do kit" });
+    expect(within(dialog).getByRole("img").getAttribute("src")).toContain("kit-vitrine");
     const closeButton = within(dialog).getByRole("button", { name: "Fechar imagem ampliada" });
     expect(closeButton).toHaveFocus();
     expect(document.body.style.overflow).toBe("hidden");

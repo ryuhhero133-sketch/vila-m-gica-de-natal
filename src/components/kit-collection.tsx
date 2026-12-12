@@ -30,20 +30,22 @@ import guia from "@/assets/kit-guia.jpg";
 
 const collectionCards = [
   {
+    image: kitVitrine,
+    alt: "Apresentação do kit Vila Mágica com caixa, casinhas, personagens e bônus inclusos",
+    width: 1448,
+    height: 1086,
+    label: "CONHEÇA CADA ENCANTO DO KIT",
+    title: "Pequenos amigos, grandes histórias",
+    text: `${PRODUCT_CONTENT.characters} personagens mágicos, construções e bônus para dar vida às histórias da sua família.`,
+    className: "collection-card-promo",
+  },
+  {
     image: kitCompleto,
     alt: "Kit completo com vila de papel, personagens e atividades natalinas",
     label: "CONHEÇA O KIT COMPLETO",
     title: "Um mundo de Natal na sua mesa",
     text: "Casinhas, personagens e pequenos encantos para imprimir e montar.",
     className: "",
-  },
-  {
-    image: kitVitrine,
-    alt: "Apresentação do kit Vila Mágica com caixa, casinhas, personagens e bônus inclusos",
-    label: "CONHEÇA CADA ENCANTO DO KIT",
-    title: "Pequenos amigos, grandes histórias",
-    text: `${PRODUCT_CONTENT.characters} personagens mágicos, construções e bônus para dar vida às histórias da sua família.`,
-    className: "collection-card-promo",
   },
   {
     image: familiaCriando,
@@ -63,9 +65,21 @@ const collectionCards = [
   },
 ];
 
-const purchaseImages: ProductImage[] = [
-  { src: kitCaixa, alt: "Caixa ilustrativa do kit completo Vila Mágica de Natal" },
-  { src: kitVitrine, alt: "Apresentação dos arquivos, construções, personagens e bônus do kit" },
+const purchaseImages = [
+  {
+    src: kitVitrine,
+    alt: "Apresentação dos arquivos, construções, personagens e bônus do kit",
+    thumbnailLabel: "Mostrar apresentação do kit",
+    width: 1448,
+    height: 1086,
+  },
+  {
+    src: kitCaixa,
+    alt: "Caixa ilustrativa do kit completo Vila Mágica de Natal",
+    thumbnailLabel: "Mostrar caixa do kit",
+    width: 800,
+    height: 1000,
+  },
 ];
 
 const bonuses = [
@@ -201,7 +215,13 @@ export function KitCollection({ onBuy }: { onBuy: () => void }) {
                     tabIndex={index === active ? 0 : -1}
                     onClick={() => setExpandedImage({ src: card.image, alt: card.alt })}
                   >
-                    <img src={card.image} alt={card.alt} width={800} height={500} loading="lazy" />
+                    <img
+                      src={card.image}
+                      alt={card.alt}
+                      width={card.width ?? 800}
+                      height={card.height ?? 500}
+                      loading="lazy"
+                    />
                     <span className="collection-image-zoom">
                       <ZoomIn aria-hidden="true" /> Ampliar imagem
                     </span>
@@ -274,7 +294,13 @@ export function KitCollection({ onBuy }: { onBuy: () => void }) {
                   tabIndex={index === purchaseImage ? 0 : -1}
                   onClick={() => setExpandedImage(image)}
                 >
-                  <img src={image.src} alt={image.alt} width={800} height={1000} loading="lazy" />
+                  <img
+                    src={image.src}
+                    alt={image.alt}
+                    width={image.width}
+                    height={image.height}
+                    loading="lazy"
+                  />
                   <span className="collection-image-zoom">
                     <ZoomIn aria-hidden="true" /> Ver detalhes
                   </span>
@@ -286,7 +312,7 @@ export function KitCollection({ onBuy }: { onBuy: () => void }) {
                 <button
                   type="button"
                   key={image.src}
-                  aria-label={index === 0 ? "Mostrar caixa do kit" : "Mostrar apresentação do kit"}
+                  aria-label={image.thumbnailLabel}
                   aria-current={index === purchaseImage ? "true" : undefined}
                   onClick={() => setPurchaseImage(index)}
                 >
