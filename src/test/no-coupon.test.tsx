@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ExitOffer } from "@/components/exit-offer";
 import { NoelAssistant } from "@/components/noel-assistant";
-import { VipForm } from "@/components/vip-form";
+import { ChristmasBonusForm } from "@/components/christmas-bonus-form";
 import { buildLeadMessage, getSavedLead, saveLead } from "@/lib/leads";
 
 const promotion = /cupom|coupon|NATAL15|15\s*%|desconto/i;
@@ -63,8 +63,8 @@ describe("Experiência sem cupom", () => {
     expect(buildLeadMessage(legacyLead)).not.toMatch(promotion);
   });
 
-  it("mantém o cadastro VIP funcionando sem oferecer desconto", () => {
-    render(<VipForm source="teste" />);
+  it("prepara o pedido de comprador sem oferecer desconto ou confirmar participação", () => {
+    render(<ChristmasBonusForm source="teste" />);
     expect(document.body).not.toHaveTextContent(promotion);
 
     fireEvent.change(screen.getByLabelText("Seu nome"), { target: { value: contact.name } });
@@ -72,20 +72,24 @@ describe("Experiência sem cupom", () => {
     fireEvent.change(screen.getByLabelText("Seu melhor e-mail"), {
       target: { value: contact.contact },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Quero entrar na lista VIP" }));
+    fireEvent.change(screen.getByLabelText("Código do pedido da Cakto"), {
+      target: { value: "PEDIDO-TESTE-123" },
+    });
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: "Solicitar validação" }));
 
-    expect(screen.getByText("Seu cadastro foi salvo.")).toBeInTheDocument();
+    expect(screen.getByText("Compra ainda não validada")).toBeInTheDocument();
     expect(document.body).not.toHaveTextContent(promotion);
-    const link = screen.getByRole("link", { name: "Falar com o Noel no WhatsApp" });
+    const link = screen.getByRole("link", { name: "Enviar pedido pelo WhatsApp" });
     expect(new URL(link.getAttribute("href")!).searchParams.get("text")).not.toMatch(promotion);
   });
 
   it("não reexibe o código quando um visitante com cadastro antigo volta ao formulário", () => {
     const legacyLead = { ...saveLead(contact), coupon: "NATAL15" };
     window.localStorage.setItem(storageKey, JSON.stringify([legacyLead]));
-    render(<VipForm source="teste" />);
+    render(<ChristmasBonusForm source="teste" />);
 
-    expect(screen.getByText("Seu cadastro foi salvo.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Código do pedido da Cakto")).toBeInTheDocument();
     expect(document.body).not.toHaveTextContent(promotion);
     expect(screen.queryByRole("button", { name: /copiar/i })).not.toBeInTheDocument();
   });
@@ -96,7 +100,9 @@ describe("Experiência sem cupom", () => {
 
     choose("Quanto custa?");
 
-    expect(screen.getByText(/Para consultar o valor e saber como comprar/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/O valor e as formas de pagamento estão no checkout/),
+    ).toBeInTheDocument();
     expect(document.body).not.toHaveTextContent(promotion);
   });
 
@@ -125,7 +131,7 @@ describe("Experiência sem cupom", () => {
     vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
     render(<NoelAssistant open onOpenChange={vi.fn()} />);
 
-    choose("Quero garantir o kit");
+    choose("Montar meu plano");
     choose("Meus filhos");
     choose("1 criança");
     choose("Antes do Natal");

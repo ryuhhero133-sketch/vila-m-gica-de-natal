@@ -4,11 +4,14 @@
 - [x] Adicionar atendente natalino e informações sobre os PDFs.
 - [x] Refinar a neve em camadas, com profundidade, brilho e balanço suave.
 - [x] Transformar o atendente em consultor com qualificação e plano personalizado.
-- [x] Criar lista VIP com captura de lead, pontuação quente/morna/fria e handoff para WhatsApp.
+- [x] Capturar contatos do atendimento com pontuação quente/morna/fria e handoff para WhatsApp.
 - [x] Adicionar popup de saída, CTA fixa no celular e SEO com FAQ estruturado.
 - [x] Cobrir a qualificação de leads e a contagem regressiva com testes automatizados.
 - [x] Verificar a experiência em computador e celular.
 - [x] Trazer as imagens para o projeto (funcionam fora do proxy do Lovable).
 - [x] Colocar a abertura em vídeo no topo, com retorno ao carrossel e botão de pular.
-- [x] Configurar o WhatsApp (81) 99509-7461 no cabeçalho, formulário, popup, chat e rodapé.
-- [ ] Conectar compra e entrega dos PDFs — depende do preço, link de pagamento e arquivos finais do usuário.
+- [x] Configurar o WhatsApp (81) 99509-7461 no cabeçalho, formulário, chat e rodapé.
+- [x] Conectar os botões de compra ao checkout oficial da Cakto.
+- [x] Substituir a lista de lançamento por solicitação de bônus de Natal com código do pedido e validação pendente.
+- [ ] Confirmar a entrega dos PDFs e integrar validação confiável de pagamentos, se desejado.
+- [ ] Definir prêmio, regulamento e autorizações aplicáveis antes de ativar o sorteio de Natal.

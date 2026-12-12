@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { Sparkles, X } from "lucide-react";
-import { VipForm } from "@/components/vip-form";
-import { getSavedLead } from "@/lib/leads";
+import { ShoppingBag, Sparkles, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { getSavedBonusRequest } from "@/lib/christmas-bonus";
+import { CHRISTMAS_BONUS, STORE_CONFIG } from "@/lib/store-config";
 
 const DISMISS_KEY = "vila-magica:exit-offer-dismissed";
 
@@ -10,8 +11,8 @@ type ExitOfferProps = {
 };
 
 /**
- * Oferta de saída: aparece uma única vez por sessão para quem ainda não deixou
- * contato. No celular, entra depois de um tempo de leitura; no desktop, também
+ * Convite de compra: aparece uma única vez por sessão para quem ainda não preparou
+ * um pedido de comprador. No celular, entra depois de um tempo de leitura; no desktop, também
  * quando o cursor sai pelo topo da página.
  */
 export function ExitOffer({ enabled }: ExitOfferProps) {
@@ -24,7 +25,7 @@ export function ExitOffer({ enabled }: ExitOfferProps) {
     } catch {
       // sessão indisponível
     }
-    if (getSavedLead()) setDismissed(true);
+    if (getSavedBonusRequest()) setDismissed(true);
   }, []);
 
   useEffect(() => {
@@ -103,10 +104,17 @@ export function ExitOffer({ enabled }: ExitOfferProps) {
           Leve a Vila Mágica com você.
         </h2>
         <p className="offer-description">
-          Deixe seu contato para saber mais sobre o kit e preparar um plano de Natal para a sua
-          família. Sem cobrança agora.
+          Casinhas, personagens, atividades e bônus em um kit digital para imprimir em A4. Veja o
+          valor e as formas de pagamento no checkout da Cakto.
         </p>
-        <VipForm source="popup-saida" compact />
+        <Button asChild className="offer-buy-button">
+          <a href={STORE_CONFIG.checkoutUrl} target="_blank" rel="noopener noreferrer">
+            <ShoppingBag aria-hidden="true" /> Comprar kit completo
+          </a>
+        </Button>
+        <a className="offer-bonus-link" href={`#${CHRISTMAS_BONUS.sectionId}`} onClick={dismiss}>
+          Já comprei. Quero saber do bônus de Natal.
+        </a>
         <button type="button" className="offer-dismiss" onClick={dismiss}>
           Continuar conhecendo a vila
         </button>

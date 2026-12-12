@@ -51,11 +51,13 @@ import { ChristmasSnow } from "@/components/christmas-snow";
 import { KitCollection } from "@/components/kit-collection";
 import { ProductHeroCopy } from "@/components/product-hero-copy";
 import { ChristmasCountdown } from "@/components/christmas-countdown";
-import { VipForm } from "@/components/vip-form";
+import { ChristmasBonusForm } from "@/components/christmas-bonus-form";
 import { NoelAssistant } from "@/components/noel-assistant";
 import { ExitOffer } from "@/components/exit-offer";
 import { whatsappLink } from "@/lib/leads";
 import { PRODUCT_CONTENT, PRODUCT_SUMMARY } from "@/lib/product-content";
+import { CHRISTMAS_BONUS, STORE_CONFIG } from "@/lib/store-config";
+import { openCheckout } from "@/lib/checkout";
 
 const faqs = [
   {
@@ -75,16 +77,16 @@ const faqs = [
     a: "A montagem é uma atividade em família. A partir de 4 anos, as crianças podem participar com um adulto por perto, principalmente no uso da tesoura.",
   },
   {
-    q: "Quando o kit será lançado e quanto vai custar?",
-    a: "O lançamento acontece nesta temporada e o valor final está sendo fechado. Para consultar o valor e saber como comprar, fale com nossa equipe pelo WhatsApp. Você também pode entrar na lista VIP para acompanhar as novidades.",
+    q: "Como comprar o kit e consultar o valor?",
+    a: "Clique em Comprar kit completo para abrir o checkout da Cakto. Lá você consulta o valor e as formas de pagamento antes de concluir a compra. O WhatsApp continua disponível para atendimento.",
   },
   {
-    q: "Como funciona a lista VIP?",
-    a: "Você deixa seu nome e contato para acompanhar as novidades e o aviso do lançamento. Não é uma compra: não existe cobrança para entrar na lista.",
+    q: "Quem poderá participar do bônus de Natal?",
+    a: `O sorteio de um bônus extra no dia de Natal está em preparação e será exclusivo para compradores do kit, com pedido e pagamento validados. Informe o código do pedido para solicitar a conferência. ${CHRISTMAS_BONUS.notice} Os bônus já inclusos no kit não dependem desse sorteio.`,
   },
   {
     q: "Meus dados ficam seguros?",
-    a: "Usamos seu contato apenas para enviar novidades da Vila Mágica. Sem spam, e você pode pedir para sair quando quiser.",
+    a: "O contato informado no cadastro de compradores é usado para conferir seu pedido e falar sobre o bônus de Natal. Não envie senhas nem dados do cartão. O cadastro não confirma pagamento ou participação automaticamente.",
   },
   {
     q: "Serve para qual idade?",
@@ -275,7 +277,7 @@ function Index() {
   const [showStickyCta, setShowStickyCta] = useState(false);
   const [introPhase, setIntroPhase] = useState<IntroPhase>("playing");
   const [introNeedsPlay, setIntroNeedsPlay] = useState(false);
-  const [vipInView, setVipInView] = useState(false);
+  const [bonusInView, setBonusInView] = useState(false);
 
   const introVideoRef = useRef<HTMLVideoElement>(null);
   const introPhaseRef = useRef<IntroPhase>("playing");
@@ -343,11 +345,11 @@ function Index() {
 
   useEffect(() => {
     const onScroll = () => {
-      setShowStickyCta(window.scrollY > 620);
-      const vip = document.getElementById("lista-vip");
-      const rect = vip?.getBoundingClientRect();
+      const bonus = document.getElementById(CHRISTMAS_BONUS.sectionId);
+      const rect = bonus?.getBoundingClientRect();
       const inView = rect ? rect.top < window.innerHeight - 120 && rect.bottom > 120 : false;
-      setVipInView(inView);
+      setBonusInView(inView);
+      setShowStickyCta(window.scrollY > 620 && !inView);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -378,12 +380,8 @@ function Index() {
   const openKit = () => setModalOpen(true);
   const supportWhatsApp =
     whatsappLink("Olá! Vim pelo site da Vila Mágica de Natal e quero saber mais sobre o kit. 🎄") ??
-    "#lista-vip";
-  const buyKitLink =
-    whatsappLink(
-      "Olá! Quero comprar o Kit Completo da Vila Mágica de Natal. Pode me passar o valor e como recebo os PDFs? 🎄",
-    ) ?? "#lista-vip";
-  const openBuyKit = () => window.open(buyKitLink, "_blank", "noopener,noreferrer");
+    "#duvidas";
+  const openBuyKit = openCheckout;
 
   return (
     <>
@@ -428,8 +426,12 @@ function Index() {
           >
             <MessageCircle aria-hidden="true" />
           </Button>
-          <Button size="sm" onClick={() => scrollToId("lista-vip")} className="header-cta">
-            Entrar na lista VIP <Gift size={13} aria-hidden="true" />
+          <Button
+            size="sm"
+            onClick={() => scrollToId(CHRISTMAS_BONUS.sectionId)}
+            className="header-cta"
+          >
+            Bônus de Natal <Gift size={13} aria-hidden="true" />
           </Button>
         </div>
       </header>
@@ -786,53 +788,59 @@ function Index() {
           </div>
         </section>
 
-        <section id="lista-vip" className="vip-section">
+        <section
+          id={CHRISTMAS_BONUS.sectionId}
+          className="vip-section"
+          aria-labelledby="christmas-bonus-title"
+        >
           <div className="vip-glow" aria-hidden="true" />
           <div className="container vip-grid">
             <div className="vip-copy">
               <div className="eyebrow eyebrow-gold">
-                <Gift size={14} aria-hidden="true" /> LISTA VIP DE LANÇAMENTO
+                <Gift size={14} aria-hidden="true" /> BÔNUS DE NATAL · SOMENTE COMPRADORES
               </div>
-              <h2 className="display">Garanta a Vila antes de todo mundo.</h2>
+              <h2 id="christmas-bonus-title" className="display">
+                Já comprou o kit? Prepare-se para uma surpresa de Natal.
+              </h2>
               <p className="vip-lead">
-                Deixe seu contato para acompanhar as novidades do lançamento e preparar um plano de
-                Natal personalizado para a sua família.
+                Estamos preparando um sorteio de um bônus especial no dia de Natal, exclusivo para
+                quem comprou o Kit Vila Mágica. Informe seu pedido para conferência.
               </p>
 
               <ul className="vip-perks">
                 <li>
                   <Check aria-hidden="true" />
                   <div>
-                    <strong>Tire suas dúvidas</strong>
-                    <span>Fale com a gente antes de comprar</span>
+                    <strong>Exclusivo para quem comprou o kit</strong>
+                    <span>O pedido e o pagamento precisam ser validados</span>
                   </div>
                 </li>
                 <li>
                   <Check aria-hidden="true" />
                   <div>
-                    <strong>Plano de Natal personalizado</strong>
-                    <span>Feito para a sua família, com o Noel</span>
+                    <strong>Seu pedido identificado</strong>
+                    <span>Use o código recebido após comprar na Cakto</span>
                   </div>
                 </li>
                 <li>
                   <Check aria-hidden="true" />
                   <div>
-                    <strong>Prioridade de acesso</strong>
-                    <span>Saiba do lançamento antes de todo mundo</span>
+                    <strong>No dia de Natal · {CHRISTMAS_BONUS.dateLabel}</strong>
+                    <span>Prêmio, regras e condições ainda em preparação</span>
                   </div>
                 </li>
               </ul>
 
               <div className="vip-meta">
-                <ChristmasCountdown />
                 <span className="vip-meta-note">
-                  <ShieldCheck aria-hidden="true" /> Sem cobrança agora
+                  <ShieldCheck aria-hidden="true" /> Cadastro sujeito à conferência da compra
                 </span>
               </div>
+              <p className="bonus-section-notice">{CHRISTMAS_BONUS.notice}</p>
             </div>
 
             <div className="vip-card">
-              <VipForm source="secao-vip" />
+              <ChristmasBonusForm source="secao-bonus-natal" />
             </div>
           </div>
         </section>
@@ -880,13 +888,18 @@ function Index() {
         </div>
       </footer>
 
-      <NoelAssistant open={chatOpen} onOpenChange={setChatOpen} hideLauncher={vipInView} />
-      <ExitOffer enabled={!modalOpen && !chatOpen} />
+      <NoelAssistant open={chatOpen} onOpenChange={setChatOpen} hideLauncher={bonusInView} />
+      <ExitOffer enabled={!modalOpen && !chatOpen && !bonusInView} />
 
       {showStickyCta ? (
         <div className="mobile-cta">
-          <a href="#lista-vip" className="mobile-cta-main">
-            <Gift aria-hidden="true" /> Entrar na lista VIP
+          <a
+            href={STORE_CONFIG.checkoutUrl}
+            className="mobile-cta-main"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <ShoppingBag aria-hidden="true" /> Comprar kit completo
           </a>
           <button
             type="button"
@@ -949,14 +962,16 @@ function Index() {
                 <Check aria-hidden="true" /> Guia de montagem passo a passo
               </li>
               <li>
-                <Check aria-hidden="true" /> Acesso em primeira mão na lista VIP
+                <Check aria-hidden="true" /> Arquivos digitais para imprimir em A4
               </li>
             </ul>
 
-            <VipForm source="modal-kit" compact />
+            <Button className="modal-checkout-button" size="lg" onClick={openBuyKit}>
+              <ShoppingBag aria-hidden="true" /> Comprar kit completo
+            </Button>
 
             <p className="modal-footnote">
-              A loja está em preparação. Nenhuma cobrança é feita agora.
+              Consulte o valor e as formas de pagamento no checkout da Cakto.
             </p>
           </section>
         </div>

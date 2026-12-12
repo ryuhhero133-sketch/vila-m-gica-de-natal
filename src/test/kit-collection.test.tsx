@@ -124,13 +124,13 @@ describe("Coleção do kit", () => {
     expect(within(carousel()).getByRole("heading", { level: 3 })).toHaveTextContent(secondTitle);
   });
 
-  it("mantém a compra no atendimento e destaca os quatro bônus inclusos", () => {
+  it("mantém o acesso ao checkout e destaca os quatro bônus inclusos", () => {
     const onBuy = vi.fn();
     render(<KitCollection onBuy={onBuy} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Comprar kit completo" }));
     expect(onBuy).toHaveBeenCalledOnce();
-    expect(screen.getByText("Consulte o valor e compre pelo WhatsApp.")).toBeInTheDocument();
+    expect(screen.getByText("Você será direcionado ao checkout da Cakto.")).toBeInTheDocument();
     const bonusSection = screen.getByRole("region", { name: "Bônus inclusos no seu kit" });
     expect(within(bonusSection).getAllByRole("heading", { level: 4 })).toHaveLength(4);
     expect(within(bonusSection).getByText("Todos acompanham o kit completo.")).toBeInTheDocument();

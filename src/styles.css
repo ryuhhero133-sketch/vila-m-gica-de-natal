@@ -1922,6 +1922,97 @@ section[id] {
   text-decoration: underline;
 }
 
+/* ---------- Christmas bonus requests (purchase validation required) ---------- */
+.bonus-field-help {
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+.bonus-purchase-confirmation {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 4px 0 16px;
+  font-size: 10.5px;
+  line-height: 1.6;
+  cursor: pointer;
+}
+.bonus-purchase-confirmation input {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  accent-color: var(--primary);
+}
+.bonus-preparation-note {
+  padding: 10px 12px;
+  margin-top: 14px;
+  border: 1px solid color-mix(in oklch, var(--gold) 70%, var(--border));
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--foreground);
+  font-size: 10.5px;
+  line-height: 1.65;
+}
+.bonus-order-summary {
+  display: grid;
+  gap: 6px;
+  margin: 18px 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--muted);
+  overflow-wrap: anywhere;
+}
+.bonus-order-summary span {
+  font-size: 10px;
+  color: var(--muted-foreground);
+}
+.bonus-order-summary strong {
+  font-size: 14px;
+  color: var(--evergreen);
+}
+.bonus-checkout-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 1px solid var(--border);
+  color: var(--primary);
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+}
+.bonus-checkout-link svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.bonus-section-notice {
+  padding: 12px 15px;
+  margin-top: 24px;
+  border-left: 2px solid var(--gold);
+  background: oklch(1 0 0 / 0.04);
+  color: var(--gold);
+  font-size: 11px;
+  line-height: 1.8;
+}
+.modal-checkout-button,
+.offer-buy-button {
+  width: 100%;
+  min-height: 48px;
+}
+.offer-bonus-link {
+  display: block;
+  margin-top: 14px;
+  color: var(--primary);
+  font-size: 11px;
+  line-height: 1.6;
+  text-decoration: underline;
+}
+
 /* ---------- FAQ ---------- */
 .faq {
   max-width: 780px;

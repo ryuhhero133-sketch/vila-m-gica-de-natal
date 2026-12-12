@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Check, Download, MessageCircle, RotateCcw, Send, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { hasWhatsApp } from "@/lib/store-config";
+import { CHRISTMAS_BONUS, hasWhatsApp } from "@/lib/store-config";
 import { PRODUCT_SUMMARY } from "@/lib/product-content";
+import { openCheckout } from "@/lib/checkout";
 import {
   OPEN_NOEL_EVENT,
   isValidContact,
@@ -48,12 +49,16 @@ const GREETING =
   "Ho, ho, ho! 🎅 Eu sou o Noel, seu consultor natalino. Posso te contar o que vem no kit, tirar dúvidas e montar um plano de Natal para a sua família. Por onde começamos?";
 
 const PRICE_ANSWER =
-  "O kit está em pré-lançamento nesta temporada. Para consultar o valor e saber como comprar, toque em “Falar com um atendente”. Você também pode entrar na lista VIP para receber novidades. 🎁";
+  "O valor e as formas de pagamento estão no checkout oficial da Cakto. Toque em “Comprar kit completo” para consultar antes de concluir a compra. O WhatsApp continua disponível para tirar dúvidas. 🎁";
 
 const FAQS: Array<{ keys: string[]; answer: string }> = [
   {
     keys: ["preco", "preço", "quanto", "custa", "valor", "investimento"],
     answer: PRICE_ANSWER,
+  },
+  {
+    keys: ["sorteio", "sortear", "bonus de natal", "bônus de natal"],
+    answer: `Estamos preparando um sorteio de um bônus extra no dia de Natal, exclusivo para quem comprou o kit. O pedido e o pagamento precisam ser validados pela equipe. ${CHRISTMAS_BONUS.notice} Os bônus já inclusos no kit não dependem desse sorteio. 🎄`,
   },
   {
     keys: ["fisico", "físico", "pdf", "digital", "recebo", "correio", "entrega"],
@@ -77,18 +82,18 @@ const FAQS: Array<{ keys: string[]; answer: string }> = [
   {
     keys: ["comprar", "compra", "pagar", "pagamento", "pix", "cartao", "cartão", "boleto"],
     answer:
-      "Para comprar, fale com nossa equipe pelo WhatsApp. Por lá você consulta o valor, as formas de pagamento e como receber os PDFs. 💳",
+      "Toque em “Comprar kit completo” para abrir o checkout oficial da Cakto. O pagamento é feito por lá; o atendimento pelo WhatsApp fica disponível para dúvidas. 💳",
   },
   {
     keys: ["garantia", "reembolso", "devolucao", "devolução", "risco", "seguro"],
     answer:
-      "A compra será segura e com garantia de 7 dias, como prevê o Código de Defesa do Consumidor. Se o kit não fizer sentido para a sua família, você pode pedir o reembolso. ✅",
+      "Consulte as condições de garantia e reembolso no checkout e nos termos da compra. Se precisar de ajuda com seu pedido, fale com nosso atendimento pelo WhatsApp. ✅",
   },
   {
     keys: ["humano", "atendente", "pessoa", "whatsapp", "zap", "contato", "falar"],
     answer: hasWhatsApp()
       ? "Claro! Toque em “Falar no WhatsApp” que nosso atendimento humano continua a conversa com você. 💬"
-      : "O atendimento humano entra no ar junto com a loja. Por aqui eu consigo responder sobre o kit e o lançamento — e você pode deixar seu contato na lista VIP para ser avisado. 💬",
+      : "Por aqui eu consigo responder sobre o kit e preparar seu plano de Natal. Para consultar o valor e comprar, use o checkout oficial da Cakto. 💬",
   },
   {
     keys: ["tempo", "demora", "montar", "horas", "quanto tempo"],
@@ -113,6 +118,11 @@ function normalize(value: string): string {
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .trim();
+}
+
+function isPurchaseCommand(text: string): boolean {
+  const command = normalize(text).replace(/[.!?]+$/, "");
+  return /^(quero )?(comprar( o kit| kit completo| o kit completo)?|garantir o kit)$/.test(command);
 }
 
 function createPlan(audience: string, kids: string, timing: string): Plan {
@@ -194,7 +204,9 @@ function matchChoice(text: string, step: Step): string | null {
   }
 
   if (step === "intro" || step === "done") {
-    if (/(garantir|comprar|reservar|quero o kit)/.test(t)) return "Quero garantir o kit";
+    if (/(sorteio|sortear|bonus de natal)/.test(t)) return "Bônus de Natal";
+    if (isPurchaseCommand(text)) return "Comprar kit completo";
+    if (/(plano|planejar)/.test(t)) return "Montar meu plano";
     if (/(preco|custa|valor|quanto)/.test(t)) return "Quanto custa?";
     if (/(fisico|pdf|digital|correio)/.test(t)) return "É físico?";
     if (/(vem no kit|inclui|conteudo|dentro)/.test(t)) return "O que vem no kit?";
@@ -364,6 +376,15 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
   };
 
   const applyChoice = (label: string) => {
+    if (label === "Comprar kit completo") {
+      openCheckout();
+      return;
+    }
+    if (label === "Bônus de Natal") {
+      onOpenChange(false);
+      document.getElementById(CHRISTMAS_BONUS.sectionId)?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
     if (step === "audience") {
       setProfile((previous) => ({ ...previous, audience: label }));
       scheduleBot(
@@ -426,8 +447,8 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
       }
     }
 
-    if (label === "Quero garantir o kit") {
-      setProfile((previous) => ({ ...previous, intent: "comprar" }));
+    if (label === "Montar meu plano") {
+      setProfile((previous) => ({ ...previous, intent: "explorando" }));
       scheduleBot(
         ["Ótima escolha! 🎁 Para eu preparar seu plano, me conta: para quem é a vila deste ano?"],
         "audience",
@@ -440,7 +461,7 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
       scheduleBot(
         [
           PRICE_ANSWER,
-          "Se quiser, preparo um plano para a sua família. Toque em “Quero garantir o kit”.",
+          "Se quiser, também preparo um plano para a sua família. Toque em “Montar meu plano”.",
         ],
         "intro",
       );
@@ -464,7 +485,7 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
       } else {
         scheduleBot(
           [
-            "O atendimento humano ainda está sendo preparado. Enquanto isso, eu consigo te ajudar por aqui — e você pode cadastrar seu contato na lista VIP. 🎅",
+            "Eu consigo te ajudar por aqui com o kit e seu plano de Natal. Para comprar, use o checkout oficial da Cakto. 🎅",
           ],
           step,
         );
@@ -489,6 +510,11 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
     appendUser(text);
     setInput("");
 
+    if (isPurchaseCommand(text)) {
+      applyChoice("Comprar kit completo");
+      return;
+    }
+
     if (step === "name") {
       const cleaned = text
         .replace(/^(meu nome (é|e)|sou (o|a)|pode me chamar de|me chama de|aqui (é|e))\s+/i, "")
@@ -500,7 +526,9 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
       }
       setProfile((previous) => ({ ...previous, name: cleaned }));
       scheduleBot(
-        [`Prazer, ${cleaned}! 🎅 Agora me diz como prefere receber as novidades do lançamento:`],
+        [
+          `Prazer, ${cleaned}! 🎅 Qual contato você prefere usar para falar com o atendimento sobre seu plano?`,
+        ],
         "channel",
       );
       return;
@@ -517,11 +545,6 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
       return;
     }
 
-    if (/(quero (comprar|garantir|reservar)|quero o kit)/.test(normalize(text))) {
-      applyChoice("Quero garantir o kit");
-      return;
-    }
-
     const faqAnswer = findFaq(text);
     if (faqAnswer) {
       scheduleBot([faqAnswer], step);
@@ -530,7 +553,7 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
 
     scheduleBot(
       [
-        "Boa pergunta! Para eu não te dar uma resposta incompleta, escolha uma das opções abaixo — ou fale com a gente na lista VIP. 🎁",
+        "Boa pergunta! Para eu não te dar uma resposta incompleta, escolha uma das opções abaixo — ou fale com nosso atendimento pelo WhatsApp. 🎁",
       ],
       step,
     );
@@ -556,6 +579,8 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
       case "done":
         return [
           ...(plan ? ["Baixar meu plano"] : []),
+          "Comprar kit completo",
+          "Bônus de Natal",
           ...(hasWhatsApp() ? ["Falar no WhatsApp"] : []),
           "Ver o kit completo",
         ];
@@ -564,10 +589,12 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
         return [];
       default:
         return [
-          "Quero garantir o kit",
+          "Comprar kit completo",
+          "Montar meu plano",
           "Quanto custa?",
           "O que vem no kit?",
           "É físico?",
+          "Bônus de Natal",
           ...(hasWhatsApp() ? ["Falar com um atendente"] : []),
         ];
     }

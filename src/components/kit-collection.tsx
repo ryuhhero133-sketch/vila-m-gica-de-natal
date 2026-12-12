@@ -8,7 +8,7 @@ import {
   Gift,
   ListChecks,
   Mail,
-  MessageCircle,
+  ExternalLink,
   Pause,
   Play,
   Scissors,
@@ -319,8 +319,8 @@ export function KitCollection({ onBuy }: { onBuy: () => void }) {
               <ChevronRight aria-hidden="true" />
             </Button>
             <span className="collection-buy-support">
-              <MessageCircle aria-hidden="true" />
-              Consulte o valor e compre pelo WhatsApp.
+              <ExternalLink aria-hidden="true" />
+              Você será direcionado ao checkout da Cakto.
             </span>
             <span className="collection-buy-digital">100% digital · PDF para imprimir em A4</span>
           </div>

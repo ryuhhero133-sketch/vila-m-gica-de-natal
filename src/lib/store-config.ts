@@ -10,8 +10,17 @@
  * automações ou um CRM.
  */
 export const STORE_CONFIG = {
+  checkoutUrl: "https://pay.cakto.com.br/eta6rkz_1453373",
   whatsappNumber: "5581995097461",
   leadWebhookUrl: "",
+} as const;
+
+export const CHRISTMAS_BONUS = {
+  sectionId: "bonus-de-natal",
+  dateLabel: "25 de dezembro",
+  status: "preparing",
+  notice:
+    "Sorteio em preparação. O bônus, o regulamento e as condições serão divulgados antes da abertura. O cadastro não confirma participação.",
 } as const;
 
 export const hasWhatsApp = () => STORE_CONFIG.whatsappNumber.replace(/\D/g, "").length >= 10;
