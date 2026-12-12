@@ -130,7 +130,11 @@ describe("Coleção do kit", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Comprar kit completo" }));
     expect(onBuy).toHaveBeenCalledOnce();
-    expect(screen.getByText("Você será direcionado ao checkout da Cakto.")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Você será direcionado ao checkout seguro. O valor final aparece antes do pagamento.",
+      ),
+    ).toBeInTheDocument();
     const bonusSection = screen.getByRole("region", { name: "Bônus inclusos no seu kit" });
     expect(within(bonusSection).getAllByRole("heading", { level: 4 })).toHaveLength(4);
     expect(within(bonusSection).getByText("Todos acompanham o kit completo.")).toBeInTheDocument();
@@ -216,5 +220,16 @@ describe("Coleção do kit", () => {
       expect(within(box).getByText(count, { selector: "dd" })).toBeInTheDocument();
     }
     expect(box).not.toHaveTextContent(/mais vendido|5\/5|4[,.]9|avaliaç/i);
+  });
+
+  it("mostra a super oferta com o preço anterior e o atual, sem citar a plataforma", () => {
+    render(<KitCollection onBuy={vi.fn()} />);
+
+    const box = screen.getByRole("complementary");
+    expect(box).toHaveTextContent("Super oferta");
+    expect(within(box).getByText("R$ 29,99")).toBeInTheDocument();
+    expect(within(box).getByText("R$ 12,99")).toBeInTheDocument();
+    expect(box).not.toHaveTextContent(/cakto/i);
+    expect(document.body).not.toHaveTextContent(/cakto/i);
   });
 });

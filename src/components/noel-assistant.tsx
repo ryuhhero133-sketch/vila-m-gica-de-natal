@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Check, Download, MessageCircle, RotateCcw, Send, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CHRISTMAS_BONUS, getWhatsAppGroupLink, hasWhatsAppGroup } from "@/lib/store-config";
-import { PRODUCT_SUMMARY } from "@/lib/product-content";
+import { PRODUCT_PRICE, PRODUCT_SUMMARY } from "@/lib/product-content";
 import { openCheckout } from "@/lib/checkout";
 import {
   OPEN_NOEL_EVENT,
@@ -45,8 +45,7 @@ type NoelAssistantProps = {
 const GREETING =
   "Ho, ho, ho! 🎅 Eu sou o Noel, seu consultor natalino. Posso te contar o que vem no kit, tirar dúvidas e montar um plano de Natal para a sua família. Por onde começamos?";
 
-const PRICE_ANSWER =
-  "O valor e as formas de pagamento estão no checkout oficial da Cakto. Toque em “Comprar kit completo” para consultar antes de concluir a compra. Você também pode entrar no nosso grupo de Natal para tirar dúvidas. 🎁";
+const PRICE_ANSWER = `O kit completo está em super oferta: de ${PRODUCT_PRICE.compareAtLabel} por apenas ${PRODUCT_PRICE.currentLabel}, em pagamento único. O checkout pode acrescentar uma pequena taxa de serviço. Toque em “Comprar kit completo” para abrir o checkout seguro e escolher a forma de pagamento. Você também pode entrar no nosso grupo de Natal para tirar dúvidas. 🎁`;
 
 const FAQS: Array<{ keys: string[]; answer: string }> = [
   {
@@ -78,8 +77,7 @@ const FAQS: Array<{ keys: string[]; answer: string }> = [
   },
   {
     keys: ["comprar", "compra", "pagar", "pagamento", "pix", "cartao", "cartão", "boleto"],
-    answer:
-      "Toque em “Comprar kit completo” para abrir o checkout oficial da Cakto. O pagamento é feito por lá. Para dúvidas, entre no nosso grupo de Natal. 💳",
+    answer: `O kit está em super oferta por apenas ${PRODUCT_PRICE.currentLabel}. Toque em “Comprar kit completo” para abrir o checkout seguro e concluir o pagamento. Para dúvidas, entre no nosso grupo de Natal. 💳`,
   },
   {
     keys: ["garantia", "reembolso", "devolucao", "devolução", "risco", "seguro"],
@@ -90,7 +88,7 @@ const FAQS: Array<{ keys: string[]; answer: string }> = [
     keys: ["humano", "atendente", "pessoa", "whatsapp", "zap", "contato", "falar", "grupo"],
     answer: hasWhatsAppGroup()
       ? "Toque em “Entrar no grupo” para abrir o convite da Vila Mágica. Para validar um pedido, fale com a administração em particular. Seus dados não são enviados automaticamente ao grupo. 💬"
-      : "Por aqui eu consigo responder sobre o kit e preparar seu plano de Natal. Para consultar o valor e comprar, use o checkout oficial da Cakto. 💬",
+      : `Por aqui eu consigo responder sobre o kit e preparar seu plano de Natal. O kit completo custa ${PRODUCT_PRICE.currentLabel}. Para comprar, use o checkout seguro. 💬`,
   },
   {
     keys: ["tempo", "demora", "montar", "horas", "quanto tempo"],

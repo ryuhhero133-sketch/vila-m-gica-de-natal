@@ -208,7 +208,7 @@ export function ChristmasBonusForm({ source }: { source: string }) {
         />
       </div>
       <div className="vip-field">
-        <label htmlFor={`${fieldId}-order`}>Código do pedido da Cakto</label>
+        <label htmlFor={`${fieldId}-order`}>Código do pedido</label>
         <input
           id={`${fieldId}-order`}
           className="vip-input"

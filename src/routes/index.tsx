@@ -50,11 +50,12 @@ import camila from "@/assets/perfil-camila.webp";
 import { ChristmasSnow } from "@/components/christmas-snow";
 import { KitCollection } from "@/components/kit-collection";
 import { ProductHeroCopy } from "@/components/product-hero-copy";
+import { PriceTag } from "@/components/price-tag";
 import { ChristmasCountdown } from "@/components/christmas-countdown";
 import { ChristmasBonusForm } from "@/components/christmas-bonus-form";
 import { NoelAssistant } from "@/components/noel-assistant";
 import { ExitOffer } from "@/components/exit-offer";
-import { PRODUCT_CONTENT, PRODUCT_SUMMARY } from "@/lib/product-content";
+import { PRODUCT_CONTENT, PRODUCT_PRICE, PRODUCT_SUMMARY } from "@/lib/product-content";
 import { CHRISTMAS_BONUS, STORE_CONFIG, getWhatsAppGroupLink } from "@/lib/store-config";
 import { openCheckout } from "@/lib/checkout";
 
@@ -76,8 +77,8 @@ const faqs = [
     a: "A montagem é uma atividade em família. A partir de 4 anos, as crianças podem participar com um adulto por perto, principalmente no uso da tesoura.",
   },
   {
-    q: "Como comprar o kit e consultar o valor?",
-    a: "Clique em Comprar kit completo para abrir o checkout da Cakto. Lá você consulta o valor e as formas de pagamento antes de concluir a compra. Para dúvidas, entre no grupo da Vila Mágica no WhatsApp.",
+    q: "Como comprar o kit?",
+    a: `O kit completo está em super oferta: de ${PRODUCT_PRICE.compareAtLabel} por apenas ${PRODUCT_PRICE.currentLabel}. O checkout pode acrescentar uma pequena taxa de serviço. Clique em Comprar kit completo para abrir o checkout seguro e escolher a forma de pagamento. Para dúvidas, entre no grupo da Vila Mágica no WhatsApp.`,
   },
   {
     q: "Quem poderá participar do bônus de Natal?",
@@ -99,8 +100,7 @@ export const Route = createFileRoute("/")({
       { title: "Vila Mágica de Natal | Kit digital para criar o Natal em família" },
       {
         name: "description",
-        content:
-          "Troque as telas por uma Vila Mágica de Natal: 25 construções, 15 personagens, 24 missões, 30 atividades e bônus em PDF para imprimir em A4.",
+        content: `Troque as telas por uma Vila Mágica de Natal: 25 construções, 15 personagens, 24 missões, 30 atividades e bônus em PDF para imprimir em A4. Kit completo por ${PRODUCT_PRICE.currentLabel}.`,
       },
       { property: "og:title", content: "Vila Mágica de Natal | Um Natal para criar juntos" },
       {
@@ -484,6 +484,7 @@ function Index() {
               {PRODUCT_CONTENT.edition} · KIT DIGITAL
             </div>
             <ProductHeroCopy />
+            <PriceTag className="hero-price" />
 
             <div className="hero-actions">
               <Button size="lg" onClick={openBuyKit}>
@@ -734,11 +735,7 @@ function Index() {
             <div className="eyebrow">
               <Heart size={13} aria-hidden="true" /> MENOS TELAS, MAIS HISTÓRIAS JUNTAS
             </div>
-            <h2 className="display">Imagine a cena na sua casa</h2>
-            <p>
-              Três famílias imaginando o mesmo Natal que você pode criar. Histórias ilustrativas,
-              feitas para inspirar a sua.
-            </p>
+            <h2 className="display">O que pais e mães querem para este Natal</h2>
           </div>
 
           <div className="moments">
@@ -818,7 +815,7 @@ function Index() {
                   <Check aria-hidden="true" />
                   <div>
                     <strong>Seu pedido identificado</strong>
-                    <span>Use o código recebido após comprar na Cakto</span>
+                    <span>Use o código recebido por e-mail após a compra</span>
                   </div>
                 </li>
                 <li>
@@ -863,6 +860,7 @@ function Index() {
           <Sparkles className="final-band-icon" size={24} aria-hidden="true" />
           <h2 className="display">O Natal mais mágico é o que criamos juntos.</h2>
           <p>Uma vila de papel. Infinitas histórias. E a sua família no centro de tudo.</p>
+          <PriceTag className="final-price" />
           <Button size="lg" onClick={openBuyKit}>
             Comprar kit completo <ArrowRight aria-hidden="true" />
           </Button>
@@ -898,7 +896,8 @@ function Index() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <ShoppingBag aria-hidden="true" /> Comprar kit completo
+            <ShoppingBag aria-hidden="true" /> Comprar por{" "}
+            <strong>{PRODUCT_PRICE.currentLabel}</strong>
           </a>
           <button
             type="button"
@@ -965,12 +964,13 @@ function Index() {
               </li>
             </ul>
 
+            <PriceTag className="modal-price" />
             <Button className="modal-checkout-button" size="lg" onClick={openBuyKit}>
-              <ShoppingBag aria-hidden="true" /> Comprar kit completo
+              <ShoppingBag aria-hidden="true" /> Comprar por {PRODUCT_PRICE.currentLabel}
             </Button>
 
             <p className="modal-footnote">
-              Consulte o valor e as formas de pagamento no checkout da Cakto.
+              Pagamento seguro. O checkout pode incluir uma pequena taxa de serviço.
             </p>
           </section>
         </div>

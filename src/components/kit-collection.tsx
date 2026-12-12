@@ -17,6 +17,7 @@ import {
   ZoomIn,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PriceTag } from "@/components/price-tag";
 import { ProductImagePreview, type ProductImage } from "@/components/product-image-preview";
 import { PRODUCT_CONTENT, PRODUCT_FACTS } from "@/lib/product-content";
 import kitCompleto from "@/assets/kit-completo.jpg";
@@ -328,6 +329,7 @@ export function KitCollection({ onBuy }: { onBuy: () => void }) {
               <br />
               <em>para criar juntos.</em>
             </h3>
+            <PriceTag className="collection-price" note="Pagamento único · PDF para imprimir" />
             <dl className="collection-product-facts">
               {PRODUCT_FACTS.map((fact) => (
                 <div key={fact.label}>
@@ -346,7 +348,7 @@ export function KitCollection({ onBuy }: { onBuy: () => void }) {
             </Button>
             <span className="collection-buy-support">
               <ExternalLink aria-hidden="true" />
-              Você será direcionado ao checkout da Cakto.
+              Você será direcionado ao checkout seguro. O valor final aparece antes do pagamento.
             </span>
             <span className="collection-buy-digital">100% digital · PDF para imprimir em A4</span>
           </div>

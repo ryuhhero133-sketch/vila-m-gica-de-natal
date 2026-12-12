@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ShoppingBag, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PriceTag } from "@/components/price-tag";
 import { getSavedBonusRequest } from "@/lib/christmas-bonus";
 import { CHRISTMAS_BONUS, STORE_CONFIG } from "@/lib/store-config";
 
@@ -104,9 +105,10 @@ export function ExitOffer({ enabled }: ExitOfferProps) {
           Leve a Vila Mágica com você.
         </h2>
         <p className="offer-description">
-          Casinhas, personagens, atividades e bônus em um kit digital para imprimir em A4. Veja o
-          valor e as formas de pagamento no checkout da Cakto.
+          Casinhas, personagens, atividades e bônus em um kit digital para imprimir em A4. Aproveite
+          a super oferta e leve a vila completa para casa.
         </p>
+        <PriceTag className="offer-price" />
         <Button asChild className="offer-buy-button">
           <a href={STORE_CONFIG.checkoutUrl} target="_blank" rel="noopener noreferrer">
             <ShoppingBag aria-hidden="true" /> Comprar kit completo

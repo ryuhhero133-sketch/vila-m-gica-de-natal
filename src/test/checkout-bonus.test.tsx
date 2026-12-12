@@ -23,7 +23,7 @@ const buyer = {
   name: "Cliente Teste",
   contact: "familia@example.com",
   channel: "email" as const,
-  orderReference: "PEDIDO-CAKTO-123",
+  orderReference: "PEDIDO-123",
   purchaseDeclared: true,
   source: "teste-bonus",
 };
@@ -172,7 +172,7 @@ describe("Bônus de Natal — somente solicitações para conferência", () => {
 
     expect(getSavedBonusRequest()).toBeNull();
     expect(getSavedLead()?.name).toBe(buyer.name);
-    expect(screen.getByLabelText("Código do pedido da Cakto")).toBeInTheDocument();
+    expect(screen.getByLabelText("Código do pedido")).toBeInTheDocument();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
@@ -186,7 +186,7 @@ describe("Bônus de Natal — somente solicitações para conferência", () => {
     fireEvent.click(screen.getByRole("button", { name: "Solicitar validação" }));
 
     expect(screen.getByRole("alert")).toHaveTextContent(/código do pedido/);
-    fireEvent.change(screen.getByLabelText("Código do pedido da Cakto"), {
+    fireEvent.change(screen.getByLabelText("Código do pedido"), {
       target: { value: buyer.orderReference },
     });
     fireEvent.click(screen.getByRole("button", { name: "Solicitar validação" }));
@@ -201,7 +201,7 @@ describe("Bônus de Natal — somente solicitações para conferência", () => {
     fireEvent.change(screen.getByLabelText("Seu melhor e-mail"), {
       target: { value: buyer.contact },
     });
-    fireEvent.change(screen.getByLabelText("Código do pedido da Cakto"), {
+    fireEvent.change(screen.getByLabelText("Código do pedido"), {
       target: { value: buyer.orderReference },
     });
     fireEvent.click(screen.getByRole("checkbox"));

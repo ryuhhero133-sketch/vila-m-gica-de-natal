@@ -73,7 +73,7 @@ describe("Experiência sem cupom", () => {
     fireEvent.change(screen.getByLabelText("Seu melhor e-mail"), {
       target: { value: contact.contact },
     });
-    fireEvent.change(screen.getByLabelText("Código do pedido da Cakto"), {
+    fireEvent.change(screen.getByLabelText("Código do pedido"), {
       target: { value: "PEDIDO-TESTE-123" },
     });
     fireEvent.click(screen.getByRole("checkbox"));
@@ -91,20 +91,20 @@ describe("Experiência sem cupom", () => {
     window.localStorage.setItem(storageKey, JSON.stringify([legacyLead]));
     render(<ChristmasBonusForm source="teste" />);
 
-    expect(screen.getByLabelText("Código do pedido da Cakto")).toBeInTheDocument();
+    expect(screen.getByLabelText("Código do pedido")).toBeInTheDocument();
     expect(document.body).not.toHaveTextContent(promotion);
     expect(screen.queryByRole("button", { name: /copiar/i })).not.toBeInTheDocument();
   });
 
-  it("retira a promoção da saudação e da resposta sobre preço do Noel", () => {
+  it("mostra a super oferta na resposta sobre preço do Noel, sem cupom", () => {
     render(<NoelAssistant open onOpenChange={vi.fn()} />);
     expect(document.body).not.toHaveTextContent(promotion);
 
     choose("Quanto custa?");
 
-    expect(
-      screen.getByText(/O valor e as formas de pagamento estão no checkout/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/O kit completo está em super oferta/)).toBeInTheDocument();
+    expect(document.body).toHaveTextContent("R$ 12,99");
+    expect(document.body).not.toHaveTextContent(/cakto/i);
     expect(document.body).not.toHaveTextContent(promotion);
   });
 

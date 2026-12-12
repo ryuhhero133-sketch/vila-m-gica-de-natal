@@ -420,6 +420,150 @@ section[id] {
   flex-shrink: 0;
   margin-top: 1px;
 }
+
+/* ---------- Preço / super oferta ---------- */
+.price-tag {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  width: fit-content;
+  max-width: 100%;
+}
+.price-tag-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.price-tag-badge svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+.price-tag-values {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 9px;
+}
+.price-tag-compare {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.price-tag-compare s {
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--primary);
+}
+.price-tag-current {
+  color: var(--foreground);
+  font-size: 12px;
+  line-height: 1.3;
+}
+.price-tag-current strong {
+  margin-left: 3px;
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-size: clamp(30px, 3.2vw, 38px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.price-tag-note {
+  color: var(--muted-foreground);
+  font-size: 10px;
+  line-height: 1.4;
+}
+.hero-price {
+  margin-top: 18px;
+  text-shadow: 0 1px 2px oklch(0.12 0.02 160 / 0.45);
+}
+.hero-price .price-tag-badge {
+  padding: 5px 10px;
+  background: var(--gold);
+  color: var(--evergreen);
+  font-size: 10px;
+}
+.hero-price .price-tag-compare {
+  color: color-mix(in oklch, var(--snow) 76%, transparent);
+  font-size: 13px;
+}
+.hero-price .price-tag-current {
+  color: var(--snow);
+  font-size: 13px;
+}
+.hero-price .price-tag-current strong {
+  color: var(--gold);
+  font-size: clamp(36px, 4.2vw, 48px);
+}
+.hero-price .price-tag-note {
+  color: color-mix(in oklch, var(--snow) 68%, transparent);
+}
+.collection-price {
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid oklch(0.81 0.105 85 / 0.35);
+  border-radius: 10px;
+  background: oklch(1 0 0 / 0.06);
+}
+.collection-price .price-tag-badge {
+  background: var(--gold);
+  color: var(--evergreen);
+}
+.collection-price .price-tag-compare {
+  color: color-mix(in oklch, var(--snow) 72%, transparent);
+}
+.collection-price .price-tag-current {
+  color: var(--snow);
+}
+.collection-price .price-tag-current strong {
+  color: var(--gold);
+}
+.collection-price .price-tag-note {
+  color: color-mix(in oklch, var(--snow) 64%, transparent);
+}
+.offer-price,
+.modal-price {
+  align-items: center;
+  margin: 4px auto 18px;
+  text-align: center;
+}
+.offer-price .price-tag-values,
+.modal-price .price-tag-values,
+.final-price .price-tag-values {
+  justify-content: center;
+}
+.final-price {
+  align-items: center;
+  margin: 0 auto 18px;
+  text-align: center;
+}
+.final-price .price-tag-badge {
+  background: var(--gold);
+  color: var(--evergreen);
+}
+.final-price .price-tag-compare {
+  color: color-mix(in oklch, var(--snow) 72%, transparent);
+}
+.final-price .price-tag-current {
+  color: var(--snow);
+}
+.final-price .price-tag-current strong {
+  color: var(--gold);
+}
+.final-price .price-tag-note {
+  color: color-mix(in oklch, var(--snow) 64%, transparent);
+}
 .hero-actions {
   display: flex;
   align-items: center;
@@ -2853,6 +2997,15 @@ section[id] {
     font-size: 13px;
     margin-top: 18px;
   }
+  .hero-price {
+    margin-top: 14px;
+  }
+  .hero-price .price-tag-current strong {
+    font-size: 38px;
+  }
+  .price-tag-current strong {
+    font-size: 30px;
+  }
   .hero-actions {
     gap: 13px;
     width: 100%;
@@ -3084,6 +3237,9 @@ section[id] {
   .mobile-cta-main svg {
     width: 16px;
     height: 16px;
+  }
+  .mobile-cta-main strong {
+    font-weight: 700;
   }
   .mobile-cta-chat {
     width: 46px;
