@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Check, Download, MessageCircle, RotateCcw, Send, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { hasWhatsApp } from "@/lib/store-config";
+import { PRODUCT_SUMMARY } from "@/lib/product-content";
 import {
   OPEN_NOEL_EVENT,
   isValidContact,
@@ -71,8 +72,7 @@ const FAQS: Array<{ keys: string[]; answer: string }> = [
   },
   {
     keys: ["vem", "inclui", "conteudo", "conteúdo", "kit", "itens", "dentro"],
-    answer:
-      "Dentro da Vila Mágica vêm: casinhas para montar, personagens natalinos, cartinhas do Polo Norte, missões de bondade, atividades para recortar e um guia de montagem passo a passo. 🎄",
+    answer: `${PRODUCT_SUMMARY} Também acompanha um guia de montagem passo a passo. 🎄`,
   },
   {
     keys: ["comprar", "compra", "pagar", "pagamento", "pix", "cartao", "cartão", "boleto"],

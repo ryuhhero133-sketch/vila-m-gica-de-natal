@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -14,12 +14,15 @@ import {
   Scissors,
   ShoppingBag,
   Sparkles,
+  ZoomIn,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ProductImagePreview, type ProductImage } from "@/components/product-image-preview";
+import { PRODUCT_CONTENT, PRODUCT_FACTS } from "@/lib/product-content";
 import kitCompleto from "@/assets/kit-completo.jpg";
-import characters from "@/assets/personagens-natal.png";
 import familiaCriando from "@/assets/familia-criando.jpg";
-import familiaVila from "@/assets/familia-vila.jpg";
+import kitVitrine from "@/assets/kit-vitrine.webp";
+import kitCaixa from "@/assets/kit-caixa.webp";
 import cartinhas from "@/assets/kit-cartinhas.jpg";
 import missoes from "@/assets/kit-missoes.jpg";
 import atividades from "@/assets/kit-atividades.jpg";
@@ -35,12 +38,12 @@ const collectionCards = [
     className: "",
   },
   {
-    image: characters,
-    alt: "Folha A4 original com os personagens natalinos para recortar",
-    label: "PERSONAGENS INCLUSOS",
+    image: kitVitrine,
+    alt: "Apresentação do kit Vila Mágica com caixa, casinhas, personagens e bônus inclusos",
+    label: "CONHEÇA CADA ENCANTO DO KIT",
     title: "Pequenos amigos, grandes histórias",
-    text: "Duendes, alces e outros personagens para dar vida à sua vila.",
-    className: "collection-card-printable",
+    text: `${PRODUCT_CONTENT.characters} personagens mágicos, construções e bônus para dar vida às histórias da sua família.`,
+    className: "collection-card-promo",
   },
   {
     image: familiaCriando,
@@ -51,13 +54,18 @@ const collectionCards = [
     className: "",
   },
   {
-    image: familiaVila,
-    alt: "Mãe e criança montando uma vila de Natal iluminada",
-    label: "IMPRIMA, RECORTE E ENCANTE",
+    image: kitCaixa,
+    alt: "Caixa ilustrativa Vila Mágica de Natal com Papai Noel, Mamãe Noel, duende e casinhas",
+    label: "KIT COMPLETO + BÔNUS INCLUSOS",
     title: "Uma nova tradição começa aqui",
-    text: "Monte o cenário, invente histórias e deixe a magia acontecer.",
-    className: "",
+    text: "Seu mundo de Natal em PDF: imprima em A4, monte em casa e crie uma tradição de vocês.",
+    className: "collection-card-box",
   },
+];
+
+const purchaseImages: ProductImage[] = [
+  { src: kitCaixa, alt: "Caixa ilustrativa do kit completo Vila Mágica de Natal" },
+  { src: kitVitrine, alt: "Apresentação dos arquivos, construções, personagens e bônus do kit" },
 ];
 
 const bonuses = [
@@ -89,12 +97,15 @@ const bonuses = [
 
 export function KitCollection({ onBuy }: { onBuy: () => void }) {
   const [active, setActive] = useState(0);
+  const [purchaseImage, setPurchaseImage] = useState(0);
   const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const carouselRef = useRef<HTMLDivElement>(null);
+  const [expandedImage, setExpandedImage] = useState<ProductImage | null>(null);
+  const showcaseRef = useRef<HTMLDivElement>(null);
+  const closePreview = useCallback(() => setExpandedImage(null), []);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -105,8 +116,8 @@ export function KitCollection({ onBuy }: { onBuy: () => void }) {
   }, []);
 
   useEffect(() => {
-    const carousel = carouselRef.current;
-    if (!carousel) return;
+    const showcase = showcaseRef.current;
+    if (!showcase) return;
     if (typeof IntersectionObserver === "undefined") {
       setVisible(true);
       return;
@@ -116,27 +127,29 @@ export function KitCollection({ onBuy }: { onBuy: () => void }) {
       ([entry]) => setVisible(entry?.isIntersecting ?? false),
       { threshold: 0.2 },
     );
-    observer.observe(carousel);
+    observer.observe(showcase);
     return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
-    if (paused || hovered || focused || !visible) return;
+    if (paused || hovered || focused || !visible || expandedImage) return;
     const timer = window.setTimeout(
-      () => setActive((active + 1) % collectionCards.length),
+      () => {
+        setActive((active + 1) % collectionCards.length);
+        setPurchaseImage((current) => (current + 1) % purchaseImages.length);
+      },
       reducedMotion ? 8000 : 6000,
     );
     return () => window.clearTimeout(timer);
-  }, [active, paused, hovered, focused, visible, reducedMotion]);
+  }, [active, purchaseImage, paused, hovered, focused, visible, reducedMotion, expandedImage]);
 
   const move = (direction: number) =>
     setActive((current) => (current + direction + collectionCards.length) % collectionCards.length);
 
   return (
     <>
-      <div className="collection-showcase">
+      <div className="collection-showcase" ref={showcaseRef}>
         <div
-          ref={carouselRef}
           className="collection-carousel"
           role="region"
           aria-roledescription="carrossel"
@@ -181,7 +194,18 @@ export function KitCollection({ onBuy }: { onBuy: () => void }) {
                   aria-label={`${index + 1} de ${collectionCards.length}`}
                   aria-hidden={index !== active}
                 >
-                  <img src={card.image} alt={card.alt} width={800} height={400} loading="lazy" />
+                  <button
+                    type="button"
+                    className="collection-card-image-button"
+                    aria-label={`Ampliar imagem: ${card.title}`}
+                    tabIndex={index === active ? 0 : -1}
+                    onClick={() => setExpandedImage({ src: card.image, alt: card.alt })}
+                  >
+                    <img src={card.image} alt={card.alt} width={800} height={500} loading="lazy" />
+                    <span className="collection-image-zoom">
+                      <ZoomIn aria-hidden="true" /> Ampliar imagem
+                    </span>
+                  </button>
                   <div className="collection-card-copy">
                     <span>{card.label}</span>
                     <h3>{card.title}</h3>
@@ -220,37 +244,86 @@ export function KitCollection({ onBuy }: { onBuy: () => void }) {
           </div>
         </div>
 
-        <aside className="collection-buy-box" aria-labelledby="collection-buy-title">
+        <aside
+          className="collection-buy-box"
+          aria-labelledby="collection-buy-title"
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+          onFocusCapture={() => setFocused(true)}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+              setFocused(false);
+            }
+          }}
+        >
           <div className="collection-buy-ribbon">
-            <Gift aria-hidden="true" /> KIT COMPLETO + BÔNUS INCLUSOS
+            <Sparkles aria-hidden="true" /> KIT EM DESTAQUE · NATAL EM FAMÍLIA
           </div>
           <div className="collection-buy-decoration" aria-hidden="true">
             <Sparkles />
           </div>
-          <h3 id="collection-buy-title">
-            Seu kit completo,
-            <br />
-            <em>para criar juntos.</em>
-          </h3>
-          <ul>
-            <li>
-              <Check aria-hidden="true" /> Casinhas e personagens para montar
-            </li>
-            <li>
-              <Check aria-hidden="true" /> PDFs para imprimir em folhas A4
-            </li>
-            <li>
-              <Check aria-hidden="true" /> Cartinhas, atividades e guia inclusos
-            </li>
-          </ul>
-          <Button className="collection-buy-button" onClick={onBuy}>
-            <ShoppingBag aria-hidden="true" /> Comprar kit completo
-            <ChevronRight aria-hidden="true" />
-          </Button>
-          <span className="collection-buy-support">
-            <MessageCircle aria-hidden="true" />
-            Consulte o valor e compre pelo WhatsApp.
-          </span>
+          <div className="collection-buy-gallery">
+            <div className="collection-buy-images">
+              {purchaseImages.map((image, index) => (
+                <button
+                  type="button"
+                  key={image.src}
+                  className={`collection-buy-image ${index === purchaseImage ? "is-active" : ""}`}
+                  aria-label={`Ampliar ${image.alt}`}
+                  aria-hidden={index !== purchaseImage}
+                  tabIndex={index === purchaseImage ? 0 : -1}
+                  onClick={() => setExpandedImage(image)}
+                >
+                  <img src={image.src} alt={image.alt} width={800} height={1000} loading="lazy" />
+                  <span className="collection-image-zoom">
+                    <ZoomIn aria-hidden="true" /> Ver detalhes
+                  </span>
+                </button>
+              ))}
+            </div>
+            <div className="collection-buy-thumbnails" role="group" aria-label="Imagens do produto">
+              {purchaseImages.map((image, index) => (
+                <button
+                  type="button"
+                  key={image.src}
+                  aria-label={index === 0 ? "Mostrar caixa do kit" : "Mostrar apresentação do kit"}
+                  aria-current={index === purchaseImage ? "true" : undefined}
+                  onClick={() => setPurchaseImage(index)}
+                >
+                  <img src={image.src} alt="" width={48} height={48} loading="lazy" />
+                </button>
+              ))}
+              <span>Kit completo + bônus inclusos</span>
+            </div>
+          </div>
+          <div className="collection-buy-details">
+            <h3 id="collection-buy-title">
+              Seu kit completo,
+              <br />
+              <em>para criar juntos.</em>
+            </h3>
+            <dl className="collection-product-facts">
+              {PRODUCT_FACTS.map((fact) => (
+                <div key={fact.label}>
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.count}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="collection-buy-includes">
+              <Gift aria-hidden="true" />
+              Cartinhas do Polo Norte, guia de montagem e vários bônus incríveis.
+            </p>
+            <Button className="collection-buy-button" onClick={onBuy}>
+              <ShoppingBag aria-hidden="true" /> Comprar kit completo
+              <ChevronRight aria-hidden="true" />
+            </Button>
+            <span className="collection-buy-support">
+              <MessageCircle aria-hidden="true" />
+              Consulte o valor e compre pelo WhatsApp.
+            </span>
+            <span className="collection-buy-digital">100% digital · PDF para imprimir em A4</span>
+          </div>
         </aside>
       </div>
 
@@ -288,6 +361,7 @@ export function KitCollection({ onBuy }: { onBuy: () => void }) {
           <span>Imagens ilustrativas · Arquivos digitais em PDF.</span>
         </p>
       </section>
+      {expandedImage ? <ProductImagePreview image={expandedImage} onClose={closePreview} /> : null}
     </>
   );
 }

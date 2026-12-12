@@ -49,16 +49,18 @@ import rafael from "@/assets/perfil-rafael.webp";
 import camila from "@/assets/perfil-camila.webp";
 import { ChristmasSnow } from "@/components/christmas-snow";
 import { KitCollection } from "@/components/kit-collection";
+import { ProductHeroCopy } from "@/components/product-hero-copy";
 import { ChristmasCountdown } from "@/components/christmas-countdown";
 import { VipForm } from "@/components/vip-form";
 import { NoelAssistant } from "@/components/noel-assistant";
 import { ExitOffer } from "@/components/exit-offer";
 import { whatsappLink } from "@/lib/leads";
+import { PRODUCT_CONTENT, PRODUCT_SUMMARY } from "@/lib/product-content";
 
 const faqs = [
   {
     q: "O que vem dentro da Vila Mágica de Natal?",
-    a: "A vila inclui casinhas para montar, personagens natalinos, cartinhas do Polo Norte, missões de bondade, atividades para recortar e um guia de montagem passo a passo. Tudo em PDF, pronto para imprimir em A4.",
+    a: `${PRODUCT_SUMMARY} O kit também acompanha um guia de montagem. Tudo em PDF para imprimir em A4.`,
   },
   {
     q: "É um produto físico?",
@@ -97,13 +99,12 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Casinhas, personagens e cartinhas de Natal para imprimir e montar. Conheça o kit digital Vila Mágica de Natal e crie memórias em família.",
+          "Troque as telas por uma Vila Mágica de Natal: 25 construções, 15 personagens, 24 missões, 30 atividades e bônus em PDF para imprimir em A4.",
       },
       { property: "og:title", content: "Vila Mágica de Natal | Um Natal para criar juntos" },
       {
         property: "og:description",
-        content:
-          "Um kit digital natalino com casinhas, personagens e atividades para imprimir, recortar e transformar uma tarde em memória.",
+        content: PRODUCT_SUMMARY,
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -131,68 +132,21 @@ const slides = [
     image: village,
     className: "",
     alt: "Vila natalina ilustrativa com casinhas de papel e neve",
-    eyebrow: "PEQUENOS RECORTES. GRANDES MEMÓRIAS.",
-    title: (
-      <>
-        Vila Mágica
-        <br />
-        de Natal.
-        <br />
-        <em>A magia começa juntos.</em>
-      </>
-    ),
-    description:
-      "Um mundo de papel, imaginação e carinho. Transforme o Natal em uma tarde que as crianças vão guardar para sempre.",
   },
   {
     image: characters,
     className: "",
     alt: "Folha original de personagens natalinos para recortar",
-    eyebrow: "IMPRIMA. RECORTE. ENCANTE.",
-    title: (
-      <>
-        Um pedacinho
-        <br />
-        do Natal.
-        <br />
-        <em>Feito por vocês.</em>
-      </>
-    ),
-    description:
-      "Casinhas encantadas e personagens especiais para dar vida a uma vila onde a imaginação da sua família é protagonista.",
   },
   {
     image: familiaCriando,
     className: "",
     alt: "Família montando casinhas de papel juntas em uma cozinha iluminada",
-    eyebrow: "MENOS TELAS. MAIS PRESENÇA.",
-    title: (
-      <>
-        O melhor presente
-        <br />é estar perto.
-        <br />
-        <em>Vamos criar juntos?</em>
-      </>
-    ),
-    description:
-      "Prepare a mesa, chame as crianças e deixe a criatividade entrar. Uma nova tradição natalina começa com um simples recorte.",
   },
   {
     image: familiaVila,
     className: "family-village-slide",
     alt: "Mãe e criança montando uma vila de Natal de papel com casinhas iluminadas",
-    eyebrow: "UMA VILA FEITA DE AMOR",
-    title: (
-      <>
-        A vila inteira
-        <br />
-        nas mãos de
-        <br />
-        <em>quem você ama.</em>
-      </>
-    ),
-    description:
-      "Casinhas, personagens e luzes de Natal para transformar a mesa em um mundo só de vocês.",
   },
 ];
 
@@ -202,14 +156,14 @@ const kitItems = [
     image: kitCasinhas,
     alt: "Ilustração de casinhas natalinas vermelhas, verdes e creme com neve nos telhados",
     title: "Casinhas encantadas",
-    text: "A base da sua vila, com peças para recortar, dobrar e montar.",
+    text: `${PRODUCT_CONTENT.buildings} construções para recortar, dobrar e dar vida à sua vila.`,
   },
   {
     icon: Users,
     image: kitPersonagens,
     alt: "Ilustração de Papai Noel, duendes e amigos do Polo Norte",
     title: "Personagens queridos",
-    text: "Duendes, alces, anjos e quebra-nozes para dar vida às histórias.",
+    text: `${PRODUCT_CONTENT.characters} personagens mágicos para dar vida às histórias da sua família.`,
   },
   {
     icon: Mail,
@@ -223,14 +177,14 @@ const kitItems = [
     image: kitMissoes,
     alt: "Ilustração de uma lista de missões de bondade com laço vermelho",
     title: "Missões de bondade",
-    text: "Pequenos desafios de Natal para fazer em família, longe das telas.",
+    text: `${PRODUCT_CONTENT.missions} missões secretas para espalhar bondade e viver o Natal em família.`,
   },
   {
     icon: Scissors,
     image: kitAtividades,
     alt: "Ilustração de folhas de atividades natalinas com desenhos e labirinto",
     title: "Atividades para recortar",
-    text: "Enfeites, brincadeiras e surpresas em papel para continuar a magia.",
+    text: `${PRODUCT_CONTENT.activities} atividades de férias para recortar, brincar e continuar a magia.`,
   },
   {
     icon: BookOpen,
@@ -528,10 +482,9 @@ function Index() {
           <div className="container hero-content">
             <div className="eyebrow">
               <Star size={13} aria-hidden="true" />
-              {current.eyebrow}
+              {PRODUCT_CONTENT.edition} · KIT DIGITAL
             </div>
-            <h1 className="display">{current.title}</h1>
-            <p className="hero-description">{current.description}</p>
+            <ProductHeroCopy />
 
             <div className="hero-actions">
               <Button size="lg" onClick={openBuyKit}>

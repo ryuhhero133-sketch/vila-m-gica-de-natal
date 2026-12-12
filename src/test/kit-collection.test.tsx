@@ -135,4 +135,70 @@ describe("Coleção do kit", () => {
     expect(within(bonusSection).getAllByRole("heading", { level: 4 })).toHaveLength(4);
     expect(within(bonusSection).getByText("Todos acompanham o kit completo.")).toBeInTheDocument();
   });
+
+  it("usa as novas artes nos cards de personagens e tradição", () => {
+    render(<KitCollection onBuy={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /Mostrar card 2:/ }));
+    expect(within(carousel()).getByRole("img").getAttribute("src")).toContain("kit-vitrine");
+    fireEvent.click(screen.getByRole("button", { name: /Mostrar card 4:/ }));
+    expect(within(carousel()).getByRole("img").getAttribute("src")).toContain("kit-caixa");
+  });
+
+  it("alterna as duas imagens da box automaticamente e permite escolher uma miniatura", () => {
+    const onBuy = vi.fn();
+    render(<KitCollection onBuy={onBuy} />);
+
+    const box = screen.getByRole("complementary");
+    expect(within(box).getByRole("button", { name: "Mostrar caixa do kit" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    act(() => vi.advanceTimersByTime(6000));
+    expect(
+      within(box).getByRole("button", { name: "Mostrar apresentação do kit" }),
+    ).toHaveAttribute("aria-current", "true");
+    fireEvent.click(within(box).getByRole("button", { name: "Mostrar caixa do kit" }));
+    expect(within(box).getByRole("button", { name: "Mostrar caixa do kit" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    expect(onBuy).not.toHaveBeenCalled();
+  });
+
+  it("amplia a imagem, prende o foco e devolve o foco ao fechar com Escape", () => {
+    render(<KitCollection onBuy={vi.fn()} />);
+    const imageButton = within(carousel()).getByRole("button", {
+      name: `Ampliar imagem: ${firstTitle}`,
+    });
+    act(() => imageButton.focus());
+    fireEvent.click(imageButton);
+
+    const dialog = screen.getByRole("dialog", { name: "Veja os detalhes do kit" });
+    const closeButton = within(dialog).getByRole("button", { name: "Fechar imagem ampliada" });
+    expect(closeButton).toHaveFocus();
+    expect(document.body.style.overflow).toBe("hidden");
+    fireEvent.keyDown(document, { key: "Tab" });
+    expect(within(dialog).getByRole("link", { name: "Ver original" })).toHaveFocus();
+    fireEvent.keyDown(document, { key: "Tab", shiftKey: true });
+    expect(closeButton).toHaveFocus();
+    act(() => vi.advanceTimersByTime(12000));
+    expect(within(carousel()).getByRole("heading", { level: 3 })).toHaveTextContent(firstTitle);
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(imageButton).toHaveFocus();
+    expect(document.body.style.overflow).toBe("");
+  });
+
+  it("destaca os quantitativos sem inventar vendas, notas ou avaliações", () => {
+    render(<KitCollection onBuy={vi.fn()} />);
+
+    const box = screen.getByRole("complementary");
+    expect(within(box).getByText(/KIT EM DESTAQUE/)).toBeInTheDocument();
+    for (const count of ["25", "15", "24", "30"]) {
+      expect(within(box).getByText(count, { selector: "dd" })).toBeInTheDocument();
+    }
+    expect(box).not.toHaveTextContent(/mais vendido|5\/5|4[,.]9|avaliaç/i);
+  });
 });
