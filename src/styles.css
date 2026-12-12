@@ -430,6 +430,24 @@ section[id] {
   width: fit-content;
   max-width: 100%;
 }
+.price-tag-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.price-tag-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--gold);
+  filter: drop-shadow(0 1px 2px oklch(0.12 0.02 160 / 0.35));
+}
+.price-tag-stars svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.4;
+}
 .price-tag-badge {
   display: inline-flex;
   align-items: center;
@@ -457,16 +475,17 @@ section[id] {
 }
 .price-tag-compare {
   color: var(--muted-foreground);
-  font-size: 12px;
+  font-size: 16px;
+  font-weight: 700;
   line-height: 1.4;
 }
 .price-tag-compare s {
-  text-decoration-thickness: 2px;
-  text-decoration-color: var(--primary);
+  text-decoration-thickness: 3px;
+  text-decoration-color: currentColor;
 }
 .price-tag-current {
   color: var(--foreground);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.3;
 }
 .price-tag-current strong {
@@ -494,8 +513,8 @@ section[id] {
   font-size: 10px;
 }
 .hero-price .price-tag-compare {
-  color: color-mix(in oklch, var(--snow) 76%, transparent);
-  font-size: 13px;
+  color: color-mix(in oklch, var(--snow) 88%, transparent);
+  font-size: 16px;
 }
 .hero-price .price-tag-current {
   color: var(--snow);
@@ -521,7 +540,8 @@ section[id] {
   color: var(--evergreen);
 }
 .collection-price .price-tag-compare {
-  color: color-mix(in oklch, var(--snow) 72%, transparent);
+  color: color-mix(in oklch, var(--snow) 88%, transparent);
+  font-size: 16px;
 }
 .collection-price .price-tag-current {
   color: var(--snow);
@@ -543,6 +563,11 @@ section[id] {
 .final-price .price-tag-values {
   justify-content: center;
 }
+.offer-price .price-tag-stars,
+.modal-price .price-tag-stars {
+  color: oklch(0.7 0.14 75);
+  filter: none;
+}
 .final-price {
   align-items: center;
   margin: 0 auto 18px;
@@ -553,7 +578,8 @@ section[id] {
   color: var(--evergreen);
 }
 .final-price .price-tag-compare {
-  color: color-mix(in oklch, var(--snow) 72%, transparent);
+  color: color-mix(in oklch, var(--snow) 88%, transparent);
+  font-size: 16px;
 }
 .final-price .price-tag-current {
   color: var(--snow);

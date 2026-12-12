@@ -29,7 +29,7 @@ npm run dev
 - **Imagens locais**: as fotos e a folha de personagens agora ficam no próprio projeto, então funcionam na Vercel, no Lovable e no seu computador — sem depender do proxy de assets.
 - **Neve em camadas**: flocos com profundidade, brilho e balanço suave, sem interceptar cliques. A neve continua caindo (mais devagar) mesmo com “reduzir movimento” ativo.
 - **Noel, consultor natalino**: chat que qualifica a família, monta um plano de Natal personalizado e classifica a lead como quente, morna ou fria.
-- **Super oferta visível**: de R$ 29,99 por R$ 12,99 no hero, box do produto, popup, modal, CTA fixa e respostas do Noel. Os valores ficam centralizados em `src/lib/product-content.ts`.
+- **Super oferta visível**: de R$ 39,90 por R$ 12,99 no hero, box do produto, popup, modal, CTA fixa e respostas do Noel. Os valores ficam centralizados em `src/lib/product-content.ts`.
 - **Checkout seguro**: todos os botões de compra abrem `https://pay.cakto.com.br/eta6rkz_1453373`, sem exibir o nome da plataforma na loja.
 - **Bônus de Natal para compradores**: substitui a antiga lista de lançamento. Pede nome, contato, código do pedido e declaração de compra, preparando uma solicitação pendente de validação pelo atendimento.
 - **Grupo de Natal no WhatsApp**: cabeçalho, rodapé, cadastro de compradores e chat usam `https://chat.whatsapp.com/JjjcBL4iSPPFpWlp1ivEHh`, sem divulgar número individual. Dados do pedido não são enviados ao grupo.

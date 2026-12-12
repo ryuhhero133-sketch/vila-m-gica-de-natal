@@ -222,13 +222,14 @@ describe("Coleção do kit", () => {
     expect(box).not.toHaveTextContent(/mais vendido|5\/5|4[,.]9|avaliaç/i);
   });
 
-  it("mostra a super oferta com o preço anterior e o atual, sem citar a plataforma", () => {
+  it("mostra a super oferta com o preço anterior, o atual e cinco estrelas, sem citar a plataforma", () => {
     render(<KitCollection onBuy={vi.fn()} />);
 
     const box = screen.getByRole("complementary");
     expect(box).toHaveTextContent("Super oferta");
-    expect(within(box).getByText("R$ 29,99")).toBeInTheDocument();
+    expect(within(box).getByText("R$ 39,90")).toBeInTheDocument();
     expect(within(box).getByText("R$ 12,99")).toBeInTheDocument();
+    expect(box.querySelectorAll(".price-tag-stars svg")).toHaveLength(5);
     expect(box).not.toHaveTextContent(/cakto/i);
     expect(document.body).not.toHaveTextContent(/cakto/i);
   });

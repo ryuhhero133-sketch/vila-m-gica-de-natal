@@ -8,9 +8,9 @@ export const PRODUCT_CONTENT = {
 
 export const PRODUCT_PRICE = {
   current: 12.99,
-  compareAt: 29.99,
+  compareAt: 39.9,
   currentLabel: "R$ 12,99",
-  compareAtLabel: "R$ 29,99",
+  compareAtLabel: "R$ 39,90",
   currency: "BRL",
 } as const;
 

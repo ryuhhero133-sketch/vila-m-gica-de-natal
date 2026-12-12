@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { Sparkles, Star } from "lucide-react";
 import { PRODUCT_PRICE } from "@/lib/product-content";
 
 type PriceTagProps = {
@@ -6,14 +6,23 @@ type PriceTagProps = {
   note?: string | null;
 };
 
+const STARS = Array.from({ length: 5 }, (_, index) => index);
+
 export function PriceTag({
   className = "",
   note = "Pagamento único · acesso digital",
 }: PriceTagProps) {
   return (
     <div className={`price-tag ${className}`.trim()}>
-      <span className="price-tag-badge">
-        <Sparkles aria-hidden="true" /> Super oferta
+      <span className="price-tag-top">
+        <span className="price-tag-badge">
+          <Sparkles aria-hidden="true" /> Super oferta
+        </span>
+        <span className="price-tag-stars" aria-hidden="true">
+          {STARS.map((star) => (
+            <Star key={star} fill="currentColor" />
+          ))}
+        </span>
       </span>
       <span className="price-tag-values">
         <span className="price-tag-compare">
