@@ -10,9 +10,15 @@ import {
   saveBonusRequest,
 } from "@/lib/christmas-bonus";
 import { getSavedLead, saveLead } from "@/lib/leads";
-import { CHRISTMAS_BONUS, STORE_CONFIG } from "@/lib/store-config";
+import {
+  CHRISTMAS_BONUS,
+  STORE_CONFIG,
+  getWhatsAppGroupLink,
+  hasWhatsAppGroup,
+} from "@/lib/store-config";
 
 const checkoutUrl = "https://pay.cakto.com.br/eta6rkz_1453373";
+const groupUrl = "https://chat.whatsapp.com/JjjcBL4iSPPFpWlp1ivEHh";
 const buyer = {
   name: "Cliente Teste",
   contact: "familia@example.com",
@@ -64,6 +70,57 @@ describe("Checkout Cakto", () => {
       act(() => vi.advanceTimersByTime(540));
     }
     expect(open).not.toHaveBeenCalled();
+  });
+});
+
+describe("Grupo de Natal no WhatsApp", () => {
+  it("usa exatamente o convite, sem telefone individual ou mensagens na URL", () => {
+    expect(getWhatsAppGroupLink()).toBe(groupUrl);
+    expect(hasWhatsAppGroup()).toBe(true);
+    expect(STORE_CONFIG).not.toHaveProperty("whatsappNumber");
+    expect(new URL(getWhatsAppGroupLink()!).search).toBe("");
+    expect(STORE_CONFIG.checkoutUrl).toBe(checkoutUrl);
+  });
+
+  it("abre somente o convite do grupo pelo Noel, sem enviar dados de cadastro", () => {
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    render(<NoelAssistant open onOpenChange={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Entrar no grupo" }));
+
+    expect(open).toHaveBeenCalledWith(groupUrl, "_blank", "noopener,noreferrer");
+    expect(open.mock.calls[0]?.[0]).not.toContain("text=");
+  });
+
+  it("copia o pedido somente após ação explícita para compartilhar no privado", async () => {
+    const previousClipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+    try {
+      saveBonusRequest(buyer);
+      render(<ChristmasBonusForm source="teste" />);
+
+      expect(writeText).not.toHaveBeenCalled();
+      expect(screen.getByRole("link", { name: "Entrar no grupo de Natal" })).toHaveAttribute(
+        "href",
+        groupUrl,
+      );
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "Não publique seu código de pedido nem seus dados pessoais no grupo.",
+      );
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: "Copiar dados para o privado" }));
+      });
+      expect(writeText).toHaveBeenCalledWith(expect.stringContaining(buyer.orderReference));
+      expect(screen.getByRole("button", { name: "Dados copiados" })).toBeInTheDocument();
+      expect(getSavedBonusRequest()?.status).toBe("pending_validation");
+    } finally {
+      if (previousClipboard) Object.defineProperty(navigator, "clipboard", previousClipboard);
+      else Reflect.deleteProperty(navigator, "clipboard");
+    }
   });
 });
 
@@ -152,10 +209,11 @@ describe("Bônus de Natal — somente solicitações para conferência", () => {
 
     expect(screen.getByRole("status")).toHaveTextContent("Compra ainda não validada");
     expect(screen.getByRole("status")).toHaveTextContent(/participação não está confirmada/);
-    const link = screen.getByRole("link", { name: "Enviar pedido pelo WhatsApp" });
-    expect(new URL(link.getAttribute("href")!).searchParams.get("text")).toContain(
-      buyer.orderReference,
-    );
+    const link = screen.getByRole("link", { name: "Entrar no grupo de Natal" });
+    expect(link).toHaveAttribute("href", groupUrl);
+    expect(new URL(link.getAttribute("href")!).search).toBe("");
+    expect(link.getAttribute("href")).not.toContain(buyer.orderReference);
+    expect(screen.getByRole("status")).toHaveTextContent("sem envio automático ao grupo");
   });
 
   it("orienta quem ainda não comprou ao checkout oficial", () => {

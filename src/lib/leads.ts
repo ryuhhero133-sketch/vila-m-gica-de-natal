@@ -197,17 +197,6 @@ export function buildLeadMessage(lead: Lead): string {
   ].join("\n");
 }
 
-export function whatsappLink(message?: string): string | null {
-  const digits = onlyDigits(STORE_CONFIG.whatsappNumber);
-  if (digits.length < 10) return null;
-  const base = `https://wa.me/${digits}`;
-  return message ? `${base}?text=${encodeURIComponent(message)}` : base;
-}
-
-export function leadWhatsAppLink(lead: Lead): string | null {
-  return whatsappLink(buildLeadMessage(lead));
-}
-
 /** Envia a lead para um webhook configurado. Nunca lança erros. */
 export async function sendLeadToWebhook(lead: Lead): Promise<boolean> {
   if (!hasWebhook() || typeof window === "undefined") return false;

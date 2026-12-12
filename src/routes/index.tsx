@@ -54,9 +54,8 @@ import { ChristmasCountdown } from "@/components/christmas-countdown";
 import { ChristmasBonusForm } from "@/components/christmas-bonus-form";
 import { NoelAssistant } from "@/components/noel-assistant";
 import { ExitOffer } from "@/components/exit-offer";
-import { whatsappLink } from "@/lib/leads";
 import { PRODUCT_CONTENT, PRODUCT_SUMMARY } from "@/lib/product-content";
-import { CHRISTMAS_BONUS, STORE_CONFIG } from "@/lib/store-config";
+import { CHRISTMAS_BONUS, STORE_CONFIG, getWhatsAppGroupLink } from "@/lib/store-config";
 import { openCheckout } from "@/lib/checkout";
 
 const faqs = [
@@ -78,7 +77,7 @@ const faqs = [
   },
   {
     q: "Como comprar o kit e consultar o valor?",
-    a: "Clique em Comprar kit completo para abrir o checkout da Cakto. Lá você consulta o valor e as formas de pagamento antes de concluir a compra. O WhatsApp continua disponível para atendimento.",
+    a: "Clique em Comprar kit completo para abrir o checkout da Cakto. Lá você consulta o valor e as formas de pagamento antes de concluir a compra. Para dúvidas, entre no grupo da Vila Mágica no WhatsApp.",
   },
   {
     q: "Quem poderá participar do bônus de Natal?",
@@ -86,7 +85,7 @@ const faqs = [
   },
   {
     q: "Meus dados ficam seguros?",
-    a: "O contato informado no cadastro de compradores é usado para conferir seu pedido e falar sobre o bônus de Natal. Não envie senhas nem dados do cartão. O cadastro não confirma pagamento ou participação automaticamente.",
+    a: "Os dados do pedido são preparados neste navegador, sem envio automático ao grupo. Para validar a compra, procure a administração em particular. Não publique código do pedido, senhas ou dados do cartão no grupo. O cadastro não confirma pagamento ou participação automaticamente.",
   },
   {
     q: "Serve para qual idade?",
@@ -378,9 +377,7 @@ function Index() {
   if (!current) return null;
 
   const openKit = () => setModalOpen(true);
-  const supportWhatsApp =
-    whatsappLink("Olá! Vim pelo site da Vila Mágica de Natal e quero saber mais sobre o kit. 🎄") ??
-    "#duvidas";
+  const supportGroupLink = getWhatsAppGroupLink() ?? "#duvidas";
   const openBuyKit = openCheckout;
 
   return (
@@ -410,12 +407,12 @@ function Index() {
         <div className="header-actions">
           <a
             className="header-whatsapp"
-            href={supportWhatsApp}
+            href={supportGroupLink}
             target="_blank"
-            rel="noreferrer"
-            aria-label="Falar no WhatsApp da Vila Mágica"
+            rel="noopener noreferrer"
+            aria-label="Entrar no grupo da Vila Mágica no WhatsApp"
           >
-            <WhatsAppIcon /> <span>WhatsApp</span>
+            <WhatsAppIcon /> <span>Grupo de Natal</span>
           </a>
           <Button
             variant="ghost"
@@ -812,7 +809,9 @@ function Index() {
                   <Check aria-hidden="true" />
                   <div>
                     <strong>Exclusivo para quem comprou o kit</strong>
-                    <span>O pedido e o pagamento precisam ser validados</span>
+                    <span>
+                      Procure a administração do grupo em particular para validar o pedido
+                    </span>
                   </div>
                 </li>
                 <li>
@@ -878,12 +877,12 @@ function Index() {
           <span>Produto digital · Nenhum item físico é enviado</span>
           <a
             className="footer-whatsapp"
-            href={supportWhatsApp}
+            href={supportGroupLink}
             target="_blank"
-            rel="noreferrer"
-            aria-label="Falar no WhatsApp (81) 99509-7461"
+            rel="noopener noreferrer"
+            aria-label="Entrar no grupo de Natal no WhatsApp"
           >
-            <WhatsAppIcon /> (81) 99509-7461
+            <WhatsAppIcon /> Entrar no grupo de Natal
           </a>
         </div>
       </footer>

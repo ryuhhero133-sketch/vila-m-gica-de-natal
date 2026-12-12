@@ -1,17 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Check, Download, MessageCircle, RotateCcw, Send, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { CHRISTMAS_BONUS, hasWhatsApp } from "@/lib/store-config";
+import { CHRISTMAS_BONUS, getWhatsAppGroupLink, hasWhatsAppGroup } from "@/lib/store-config";
 import { PRODUCT_SUMMARY } from "@/lib/product-content";
 import { openCheckout } from "@/lib/checkout";
 import {
   OPEN_NOEL_EVENT,
   isValidContact,
-  leadWhatsAppLink,
   saveLead,
   sendLeadToWebhook,
-  whatsappLink,
-  type Lead,
   type LeadChannel,
 } from "@/lib/leads";
 
@@ -49,7 +46,7 @@ const GREETING =
   "Ho, ho, ho! 🎅 Eu sou o Noel, seu consultor natalino. Posso te contar o que vem no kit, tirar dúvidas e montar um plano de Natal para a sua família. Por onde começamos?";
 
 const PRICE_ANSWER =
-  "O valor e as formas de pagamento estão no checkout oficial da Cakto. Toque em “Comprar kit completo” para consultar antes de concluir a compra. O WhatsApp continua disponível para tirar dúvidas. 🎁";
+  "O valor e as formas de pagamento estão no checkout oficial da Cakto. Toque em “Comprar kit completo” para consultar antes de concluir a compra. Você também pode entrar no nosso grupo de Natal para tirar dúvidas. 🎁";
 
 const FAQS: Array<{ keys: string[]; answer: string }> = [
   {
@@ -82,17 +79,17 @@ const FAQS: Array<{ keys: string[]; answer: string }> = [
   {
     keys: ["comprar", "compra", "pagar", "pagamento", "pix", "cartao", "cartão", "boleto"],
     answer:
-      "Toque em “Comprar kit completo” para abrir o checkout oficial da Cakto. O pagamento é feito por lá; o atendimento pelo WhatsApp fica disponível para dúvidas. 💳",
+      "Toque em “Comprar kit completo” para abrir o checkout oficial da Cakto. O pagamento é feito por lá. Para dúvidas, entre no nosso grupo de Natal. 💳",
   },
   {
     keys: ["garantia", "reembolso", "devolucao", "devolução", "risco", "seguro"],
     answer:
-      "Consulte as condições de garantia e reembolso no checkout e nos termos da compra. Se precisar de ajuda com seu pedido, fale com nosso atendimento pelo WhatsApp. ✅",
+      "Consulte as condições de garantia e reembolso no checkout e nos termos da compra. Se precisar de ajuda com seu pedido, entre no grupo e procure a administração em particular. Não publique dados do pedido no grupo. ✅",
   },
   {
-    keys: ["humano", "atendente", "pessoa", "whatsapp", "zap", "contato", "falar"],
-    answer: hasWhatsApp()
-      ? "Claro! Toque em “Falar no WhatsApp” que nosso atendimento humano continua a conversa com você. 💬"
+    keys: ["humano", "atendente", "pessoa", "whatsapp", "zap", "contato", "falar", "grupo"],
+    answer: hasWhatsAppGroup()
+      ? "Toque em “Entrar no grupo” para abrir o convite da Vila Mágica. Para validar um pedido, fale com a administração em particular. Seus dados não são enviados automaticamente ao grupo. 💬"
       : "Por aqui eu consigo responder sobre o kit e preparar seu plano de Natal. Para consultar o valor e comprar, use o checkout oficial da Cakto. 💬",
   },
   {
@@ -210,7 +207,7 @@ function matchChoice(text: string, step: Step): string | null {
     if (/(preco|custa|valor|quanto)/.test(t)) return "Quanto custa?";
     if (/(fisico|pdf|digital|correio)/.test(t)) return "É físico?";
     if (/(vem no kit|inclui|conteudo|dentro)/.test(t)) return "O que vem no kit?";
-    if (/(humano|atendente|pessoa|whatsapp|zap)/.test(t)) return "Falar com um atendente";
+    if (/(humano|atendente|pessoa|whatsapp|zap|grupo)/.test(t)) return "Entrar no grupo";
   }
 
   return null;
@@ -223,7 +220,6 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
   const [input, setInput] = useState("");
   const [profile, setProfile] = useState<Profile>(EMPTY_PROFILE);
   const [plan, setPlan] = useState<Plan | null>(null);
-  const [savedLead, setSavedLead] = useState<Lead | null>(null);
 
   const idRef = useRef(0);
   const timerRef = useRef<number | null>(null);
@@ -305,7 +301,6 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
     setInput("");
     setProfile(EMPTY_PROFILE);
     setPlan(null);
-    setSavedLead(null);
   };
 
   const finishLead = (contact: string) => {
@@ -320,13 +315,12 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
       source: "agente-noel",
     });
     void sendLeadToWebhook(lead);
-    setSavedLead(lead);
 
     const successTexts = [
       `Pronto, ${profile.name}! Seu cadastro foi salvo. 🎄`,
       "Seu plano de Natal já está anotado. Você pode baixar seu plano ou falar com o atendimento para saber mais sobre o kit.",
-      hasWhatsApp()
-        ? "Se quiser falar agora com o atendimento, toque em “Falar no WhatsApp”. Vou adorar continuar essa conversa! ❄️"
+      hasWhatsAppGroup()
+        ? "Para conversar com a equipe, toque em “Entrar no grupo”. Seus dados não são enviados ao grupo automaticamente. ❄️"
         : "Volte quando quiser para continuar planejando seu Natal. ❄️",
     ];
     scheduleBot(successTexts, "done");
@@ -378,6 +372,19 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
   const applyChoice = (label: string) => {
     if (label === "Comprar kit completo") {
       openCheckout();
+      return;
+    }
+    if (label === "Entrar no grupo") {
+      const href = getWhatsAppGroupLink();
+      if (href) {
+        window.open(href, "_blank", "noopener,noreferrer");
+        scheduleBot(
+          [
+            "Abri o convite do grupo. Para assuntos do seu pedido, procure a administração em particular. Não publique dados pessoais no grupo. 💬",
+          ],
+          step,
+        );
+      }
       return;
     }
     if (label === "Bônus de Natal") {
@@ -433,11 +440,6 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
         downloadPlan();
         return;
       }
-      if (label === "Falar no WhatsApp") {
-        const href = savedLead ? leadWhatsAppLink(savedLead) : whatsappLink();
-        if (href) window.open(href, "_blank", "noopener,noreferrer");
-        return;
-      }
       if (label === "Ver o kit completo") {
         onOpenChange(false);
         window.setTimeout(() => {
@@ -471,25 +473,6 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
     if (label === "O que vem no kit?" || label === "É físico?") {
       const answer = findFaq(label);
       if (answer) scheduleBot([answer], "intro");
-      return;
-    }
-
-    if (label === "Falar com um atendente") {
-      const href = whatsappLink();
-      if (href) {
-        window.open(href, "_blank", "noopener,noreferrer");
-        scheduleBot(
-          ["Abri o WhatsApp para você. Se a janela não abrir, é só tocar no número da loja. 💬"],
-          step,
-        );
-      } else {
-        scheduleBot(
-          [
-            "Eu consigo te ajudar por aqui com o kit e seu plano de Natal. Para comprar, use o checkout oficial da Cakto. 🎅",
-          ],
-          step,
-        );
-      }
       return;
     }
 
@@ -553,7 +536,7 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
 
     scheduleBot(
       [
-        "Boa pergunta! Para eu não te dar uma resposta incompleta, escolha uma das opções abaixo — ou fale com nosso atendimento pelo WhatsApp. 🎁",
+        "Boa pergunta! Para eu não te dar uma resposta incompleta, escolha uma das opções abaixo — ou entre no nosso grupo de Natal. 🎁",
       ],
       step,
     );
@@ -581,7 +564,7 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
           ...(plan ? ["Baixar meu plano"] : []),
           "Comprar kit completo",
           "Bônus de Natal",
-          ...(hasWhatsApp() ? ["Falar no WhatsApp"] : []),
+          ...(hasWhatsAppGroup() ? ["Entrar no grupo"] : []),
           "Ver o kit completo",
         ];
       case "name":
@@ -595,7 +578,7 @@ export function NoelAssistant({ open, onOpenChange, hideLauncher = false }: Noel
           "O que vem no kit?",
           "É físico?",
           "Bônus de Natal",
-          ...(hasWhatsApp() ? ["Falar com um atendente"] : []),
+          ...(hasWhatsAppGroup() ? ["Entrar no grupo"] : []),
         ];
     }
   })();

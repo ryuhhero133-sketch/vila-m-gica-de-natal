@@ -1,4 +1,4 @@
-import { isValidContact, onlyDigits, whatsappLink, type LeadChannel } from "@/lib/leads";
+import { isValidContact, onlyDigits, type LeadChannel } from "@/lib/leads";
 import { CHRISTMAS_BONUS } from "@/lib/store-config";
 
 export type BonusRequest = {
@@ -93,6 +93,7 @@ export function saveBonusRequest(input: BonusRequestInput): BonusRequest {
   return request;
 }
 
+/** Texto para copiar e compartilhar somente no privado com a administração. */
 export function buildBonusRequestMessage(request: BonusRequest): string {
   return [
     "🎄 *Bônus de Natal — solicitação para validação*",
@@ -106,8 +107,4 @@ export function buildBonusRequestMessage(request: BonusRequest): string {
     "A compra ainda precisa ser validada pela equipe.",
     "Sei que minha participação depende da confirmação do pagamento e do regulamento.",
   ].join("\n");
-}
-
-export function bonusRequestWhatsAppLink(request: BonusRequest): string | null {
-  return whatsappLink(buildBonusRequestMessage(request));
 }

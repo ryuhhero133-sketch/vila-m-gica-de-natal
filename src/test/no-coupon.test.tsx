@@ -4,6 +4,7 @@ import { ExitOffer } from "@/components/exit-offer";
 import { NoelAssistant } from "@/components/noel-assistant";
 import { ChristmasBonusForm } from "@/components/christmas-bonus-form";
 import { buildLeadMessage, getSavedLead, saveLead } from "@/lib/leads";
+import { STORE_CONFIG } from "@/lib/store-config";
 
 const promotion = /cupom|coupon|NATAL15|15\s*%|desconto/i;
 const storageKey = "vila-magica:leads:v1";
@@ -80,8 +81,9 @@ describe("Experiência sem cupom", () => {
 
     expect(screen.getByText("Compra ainda não validada")).toBeInTheDocument();
     expect(document.body).not.toHaveTextContent(promotion);
-    const link = screen.getByRole("link", { name: "Enviar pedido pelo WhatsApp" });
-    expect(new URL(link.getAttribute("href")!).searchParams.get("text")).not.toMatch(promotion);
+    const link = screen.getByRole("link", { name: "Entrar no grupo de Natal" });
+    expect(link).toHaveAttribute("href", STORE_CONFIG.whatsappGroupUrl);
+    expect(new URL(link.getAttribute("href")!).search).toBe("");
   });
 
   it("não reexibe o código quando um visitante com cadastro antigo volta ao formulário", () => {

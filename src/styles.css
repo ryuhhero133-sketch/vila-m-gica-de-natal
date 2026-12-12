@@ -1954,6 +1954,16 @@ section[id] {
   font-size: 10.5px;
   line-height: 1.65;
 }
+.bonus-group-privacy {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 11px;
+  line-height: 1.65;
+}
 .bonus-order-summary {
   display: grid;
   gap: 6px;

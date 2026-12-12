@@ -1,11 +1,11 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
-import { ClipboardCheck, Gift, Mail, MessageCircle, ShoppingBag } from "lucide-react";
+import { Check, ClipboardCheck, Copy, Gift, Mail, MessageCircle, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatPhoneBR, isValidContact, type LeadChannel } from "@/lib/leads";
-import { CHRISTMAS_BONUS, STORE_CONFIG } from "@/lib/store-config";
+import { CHRISTMAS_BONUS, STORE_CONFIG, getWhatsAppGroupLink } from "@/lib/store-config";
 import {
   BONUS_REQUEST_SAVED_EVENT,
-  bonusRequestWhatsAppLink,
+  buildBonusRequestMessage,
   getSavedBonusRequest,
   isValidOrderReference,
   saveBonusRequest,
@@ -21,6 +21,8 @@ export function ChristmasBonusForm({ source }: { source: string }) {
   const [purchaseDeclared, setPurchaseDeclared] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [request, setRequest] = useState<BonusRequest | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState<string | null>(null);
 
   useEffect(() => {
     setRequest(getSavedBonusRequest());
@@ -60,32 +62,65 @@ export function ChristmasBonusForm({ source }: { source: string }) {
       source,
     });
     setRequest(saved);
+    setCopied(false);
+    setCopyError(null);
     setError(null);
   };
 
+  const copyForPrivateValidation = async () => {
+    if (!request) return;
+    try {
+      await navigator.clipboard.writeText(buildBonusRequestMessage(request));
+      setCopied(true);
+      setCopyError(null);
+    } catch {
+      setCopyError(
+        "Não foi possível copiar. Use o código do pedido ao falar com a administração em particular.",
+      );
+    }
+  };
+
   if (request) {
-    const href = bonusRequestWhatsAppLink(request);
+    const href = getWhatsAppGroupLink();
     return (
       <div className="vip-form vip-success bonus-request-success" role="status">
         <span className="vip-success-badge" aria-hidden="true">
           <ClipboardCheck />
         </span>
         <h3>Pedido preparado, {request.name.split(" ")[0]}!</h3>
-        <p>Agora envie a solicitação para nossa equipe conferir sua compra.</p>
+        <p>Entre no grupo e procure a administração em particular para conferir sua compra.</p>
         <div className="bonus-order-summary">
           <span>CÓDIGO DO PEDIDO</span>
           <strong>{request.orderReference}</strong>
           <span>Compra ainda não validada</span>
         </div>
         <p className="vip-success-note">
-          Os dados foram preparados neste navegador. A participação não está confirmada: depende da
-          validação do pagamento e do regulamento.
+          Seus dados ficam preparados neste navegador, sem envio automático ao grupo. A participação
+          não está confirmada: depende da validação do pagamento e do regulamento.
         </p>
         {href ? (
           <a className="vip-whatsapp" href={href} target="_blank" rel="noopener noreferrer">
-            <MessageCircle aria-hidden="true" /> Enviar pedido pelo WhatsApp
+            <MessageCircle aria-hidden="true" /> Entrar no grupo de Natal
           </a>
         ) : null}
+        <Button
+          type="button"
+          variant="outline"
+          className="vip-plan-button"
+          onClick={copyForPrivateValidation}
+        >
+          {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+          {copied ? "Dados copiados" : "Copiar dados para o privado"}
+        </Button>
+        {copyError ? (
+          <p className="vip-error" role="alert">
+            {copyError}
+          </p>
+        ) : null}
+        <p className="bonus-group-privacy">
+          Não publique seu código de pedido nem seus dados pessoais no grupo. Compartilhe essas
+          informações somente no privado com a administração.
+        </p>
         <p className="bonus-preparation-note">{CHRISTMAS_BONUS.notice}</p>
         <button
           type="button"
@@ -94,6 +129,8 @@ export function ChristmasBonusForm({ source }: { source: string }) {
             setRequest(null);
             setOrderReference("");
             setPurchaseDeclared(false);
+            setCopied(false);
+            setCopyError(null);
           }}
         >
           Preparar outro pedido
@@ -184,7 +221,8 @@ export function ChristmasBonusForm({ source }: { source: string }) {
           required
         />
         <p id={`${fieldId}-order-help`} className="bonus-field-help">
-          Use o código no e-mail da compra. Não envie senha nem dados do cartão.
+          Use o código no e-mail da compra. Não publique o pedido no grupo nem envie senha ou dados
+          do cartão.
         </p>
       </div>
       <label className="bonus-purchase-confirmation">
@@ -207,8 +245,9 @@ export function ChristmasBonusForm({ source }: { source: string }) {
         <ClipboardCheck aria-hidden="true" /> Solicitar validação
       </Button>
       <p className="vip-privacy">
-        Seus dados serão usados para conferir a compra e entrar em contato sobre o bônus de Natal.
-        Este cadastro não substitui a compra.
+        Os dados são preparados neste navegador. Para validar a compra, entre no grupo e fale com a
+        administração em particular. Não publique dados pessoais no grupo. Este cadastro não
+        substitui a compra.
       </p>
       <p className="bonus-preparation-note">{CHRISTMAS_BONUS.notice}</p>
       <a
